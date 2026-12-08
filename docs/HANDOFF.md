@@ -9,14 +9,13 @@ Updated 8 Dec 2026. Read this first, then continue with "Next batch" below.
 - **Portfolio:** Framer project `PwjV1po8kZcQxhP9eiE6`, live at https://miracle-menu-637233.framer.app. One change is saved but **not published yet**: the resume "Download PDF" button now links to the real PDF (`https://framerusercontent.com/assets/e3K3UabKUUofVeH2ztJmEOfRIM.pdf`). Framer's publish service said "Publishing is currently unavailable" on 8 Dec; just press Publish in Framer.
 - **Plan:** the owner is not publishing to Google Play / App Store yet. Finish every screen on the live web app first (portfolio piece); store launch later.
 
-## Screens built (83 of 93)
-01–07, 11–17, 18–27, 28–42 (nutrition, coach, pain report, plan change), 43–49 (Muscle Lab), 50–56 (progress, weight, measurements, strength, history, profile, edit goal), 58–62, 63–66 (privacy, delete account, policy — `progress/Privacy.jsx`; data export `GET /api/auth/export`), 68, 69–72 (units, language, devices, help — `screens/More.jsx`; coach language goes to `/api/chat`, support messages to `POST /api/feedback` → `feedback` table), 73, 74 (coach history — `coach/sessions.js` splits the message log into chats), 79–93.
+## Screens built (87 of 93)
+01–07, 11–17, 18–27, 28–42 (nutrition, coach, pain report, plan change), 43–49 (Muscle Lab), 50–56 (progress, weight, measurements, strength, history, profile, edit goal), 58–62, 63–66 (privacy, delete account, policy — `progress/Privacy.jsx`; data export `GET /api/auth/export`), 68, 69–72 (units, language, devices, help — `screens/More.jsx`; coach language goes to `/api/chat`, support messages to `POST /api/feedback` → `feedback` table), 73, 74 (coach history — `coach/sessions.js` splits the message log into chats), 75–78 (Pro paywall, limit sheet, welcome, subscription — `pro/Pro.jsx`; purchase button shows "coming soon" until store billing/RevenueCat is set up), 79–93.
 
-## Next batch (10 screens left)
+## Next batch (6 screens left: 08–10, 67 and two still in design)
 14–17 are done (`frontend/src/assess/`: setup 13 → /assess → 3 steps → results → /assess/building creates the plan → Home shows the notification prompt once). Scores live in `assess/score.js` (tested in `score.test.mjs`).
 
-1. **75 FitGPT Pro, 76 Limit reached, 77 Welcome to Pro, 78 Subscription** — 636:164, 636:241, 636:304, 636:379. Backend has `entitlements.py` and `/api/billing/status`; payments (RevenueCat) are not set up, so build the UI with a "coming soon" purchase step.
-2. **08 Verify OTP, 09 Forgot password, 10 Reset password, 67 Phone sign-in** — need an email/SMS provider; leave until the owner picks one.
+1. **08 Verify OTP, 09 Forgot password, 10 Reset password, 67 Phone sign-in** — need an email/SMS provider; leave until the owner picks one.
 
 ## How each batch was done
 1. Screenshot the Figma frames (`get_screenshot`) and match them.

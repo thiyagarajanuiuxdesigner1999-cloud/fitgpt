@@ -32,6 +32,7 @@ async function request(path, { method = "GET", body, signal } = {}) {
     const error = new Error(detail);
     error.status = res.status;
     error.code = err.detail?.code; // "limit_reached" when a free-plan limit is hit
+    if (err.detail && typeof err.detail === "object" && !Array.isArray(err.detail)) error.detail = err.detail;
     throw error;
   }
   return res;

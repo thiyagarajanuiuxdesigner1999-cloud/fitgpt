@@ -1,3 +1,4 @@
+import { LimitSheet } from "../pro/Pro.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addCustomFood, analyzeMeal, deleteMeal, deleteWater, getMealPlan, getNutritionDay, getNutritionDays, getRecentFoods,
   logMeal, logWater, saveProfile, searchFoods, updateMeal } from "../api.js";
@@ -258,7 +259,7 @@ export function CameraScreen() {
       writeDraft(newDraft({ source: "photo", items: r.items, demo: r.demo }));
       navigate("/nutrition/meal", { replace: true });
     } catch (x) {
-      if (x.code === "limit_reached") setLimit(x.message); else setErr(x.message);
+      if (x.code === "limit_reached") setLimit(x); else setErr(x.message);
       setBusy(false);
     }
   }
@@ -292,13 +293,9 @@ export function CameraScreen() {
         </div>
       )}
       {limit && (
-        <div className="sheet__scrim" onClick={() => setLimit("")}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <i className="sheet__grab" /><span className="sheet__icon" aria-hidden="true">⚡</span><h2>Daily photo limit reached</h2><p>{limit}</p>
-            <button className="fg-btn fg-btn--primary" onClick={() => startManual()}>Search manually</button>
-            <button className="fg-btn fg-btn--glass" onClick={() => setLimit("")}>OK</button>
-          </div>
-        </div>
+        <LimitSheet error={limit} onClose={() => setLimit(null)}>
+          <button className="fg-btn fg-btn--glass" onClick={() => startManual()}>Search manually instead</button>
+        </LimitSheet>
       )}
     </main>
   );

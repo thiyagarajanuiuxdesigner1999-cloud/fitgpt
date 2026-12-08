@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import logo from "../assets/opt/logo-small.webp";
 import { clearHistory, getHistory, getPlans, streamChat } from "../api.js";
+import { LimitSheet } from "../pro/Pro.jsx";
 import { markNewChat, readStarts, toSessions } from "../coach/sessions.js";
 import { goBack, navigate } from "../ui/router.js";
 import "./coach.css";
@@ -120,7 +121,7 @@ export function CoachChat({ profile, initial, from = null, to = null, fresh = fa
       } else if (err.code === "limit_reached") {
         setMessages((prev) => prev.slice(0, -2));
         setInput(content);
-        setLimit(err.message);
+        setLimit(err);
       } else {
         setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content: `Sorry — ${err.message}`, error: true }]);
       }
@@ -163,17 +164,7 @@ export function CoachChat({ profile, initial, from = null, to = null, fresh = fa
           : <button type="submit" className="coach__send" disabled={!input.trim()} aria-label="Send">↑</button>}
       </form>
 
-      {limit && (
-        <div className="coach__scrim" role="dialog" aria-modal="true" aria-label="Daily limit reached" onClick={() => setLimit(null)}>
-          <div className="coach__sheet" onClick={(e) => e.stopPropagation()}>
-            <i className="coach__grab" />
-            <span className="coach__bolt">⚡</span>
-            <h2>Daily limit reached</h2>
-            <p>{limit}</p>
-            <button className="fg-btn fg-btn--primary" onClick={() => setLimit(null)}>OK</button>
-          </div>
-        </div>
-      )}
+      {limit && <LimitSheet error={limit} onClose={() => setLimit(null)} />}
     </main>
   );
 }

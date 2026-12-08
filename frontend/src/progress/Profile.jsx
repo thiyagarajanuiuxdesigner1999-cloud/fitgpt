@@ -28,6 +28,7 @@ export function ProfileScreen({ user, profile }) {
     ["Edit profile", "Name, age, height and password", "/profile/edit"],
     ["Edit goal", `${goalTitle(profile?.goal)} · ${profile?.days_per_week || 3} days a week`, "/profile/goal"],
     ["Body assessment", "Measurements, body fat and fitness level", "/assess"],
+    ["Subscription", "FitGPT Pro and your free limits", "/profile/subscription"],
     ["Achievements", "Badges and your FitGPT score", "/profile/achievements"],
     ["Notifications", "Today's updates and reminders", "/notifications"],
     ["Settings", "Units, workout settings, log out", "/settings"],

@@ -11,6 +11,7 @@ import AppShell from "./ui/AppShell.jsx";
 import Home from "./screens/Home.jsx";
 import { AssessComposition, AssessFitness, AssessIntro, AssessMeasure, AssessResults, BuildingPlan, NotificationPrompt } from "./assess/Assess.jsx";
 import { CoachChat, CoachHome } from "./screens/Coach.jsx";
+import { ProScreen, SubscriptionScreen, WelcomeProScreen } from "./pro/Pro.jsx";
 import { CoachHistory, DevicesScreen, HelpScreen, LanguageScreen, UnitsScreen } from "./screens/More.jsx";
 import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
@@ -104,6 +105,8 @@ export default function App() {
   // existing working screens until their Figma versions (21+, 38+, 50+, 55+) are built.
   const [path, query = ""] = route.split("?");
   const section = path.split("/")[1] || "home";
+  // 75 / 77 Pro paywall and welcome, full screen
+  if (section === "pro") return path === "/pro/welcome" ? <WelcomeProScreen /> : <ProScreen />;
   // 14–16 body assessment and plan building, full screen (no tab bar)
   if (section === "assess") {
     const step = path.split("/")[2];
@@ -198,6 +201,7 @@ export default function App() {
       : sub === "edit" ? <EditProfileScreen user={user} profile={profile} onUser={(u) => setUser((x) => ({ ...x, ...u }))} onProfile={setProfile} />
         : sub === "password" ? <ChangePasswordScreen />
           : sub === "achievements" ? <AchievementsScreen profile={profile} />
+            : sub === "subscription" ? <SubscriptionScreen />
             : sub === "privacy" ? <PrivacyScreen />
               : <ProfileScreen user={user} profile={profile} />;
     return <AppShell active="profile">{screen}</AppShell>;
