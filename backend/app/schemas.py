@@ -49,9 +49,13 @@ class ChatMessage(BaseModel):
     content: str = Field(min_length=1, max_length=4000)
 
 
+Language = Literal["English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Spanish"]
+
+
 class ChatRequest(BaseModel):
     messages: List[ChatMessage] = Field(min_length=1, max_length=30)
     profile: Optional[Profile] = None
+    language: Language = "English"
 
 
 class PlanRequest(BaseModel):
@@ -80,6 +84,12 @@ class UpdateMeRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
+
+
+class FeedbackIn(BaseModel):
+    kind: Literal["support", "problem"] = "support"
+    message: str = Field(min_length=5, max_length=4000)
+    page: Optional[str] = Field(default=None, max_length=200)
 
 
 class DeleteAccountRequest(BaseModel):

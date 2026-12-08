@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import logo from "../assets/opt/logo-small.webp";
 import { clearHistory, getHistory, getPlans, streamChat } from "../api.js";
+import { markNewChat, readStarts, toSessions } from "../coach/sessions.js";
 import { goBack, navigate } from "../ui/router.js";
 import "./coach.css";
 
@@ -53,6 +54,9 @@ export function CoachHome() {
         <button className="coach__row coach__row--ghost" onClick={() => navigate("/coach/chat")}>
           <span><strong>Continue last chat</strong><small>Your saved conversation</small></span><i>›</i>
         </button>
+        <button className="coach__row coach__row--ghost" onClick={() => navigate("/coach/history")}>
+          <span><strong>Coach history</strong><small>Search and reopen past chats</small></span><i>›</i>
+        </button>
       </div>
       <form className="coach__ask" onSubmit={(e) => { e.preventDefault(); if (text.trim()) start(text.trim()); }}>
         <label htmlFor="coach-ask">Message</label>
@@ -69,7 +73,7 @@ const titleFrom = (msgs) => {
 };
 
 // 39 Ask a question + 40 AI answer (one conversation view)
-export function CoachChat({ profile, initial }) {
+export function CoachChat({ profile, initial, from = null, to = null, fresh = false }) {
   const [messages, setMessages] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [input, setInput] = useState("");
@@ -80,8 +84,14 @@ export function CoachChat({ profile, initial }) {
   const sentInitial = useRef(false);
 
   useEffect(() => {
-    getHistory()
-      .then((rows) => setMessages((prev) => (prev.length ? prev : rows.map(({ role, content }) => ({ role, content })))))
+    getHistory(300)
+      .then((rows) => {
+        let pick;
+        if (fresh) { if (rows.length) markNewChat(rows[rows.length - 1].id); pick = []; }
+        else if (from != null) pick = rows.filter((r) => r.id >= from && r.id <= (to ?? Infinity));
+        else { const latest = toSessions(rows, readStarts())[0]; pick = latest ? rows.filter((r) => r.id >= latest.from) : []; }
+        setMessages((prev) => (prev.length ? prev : pick.map(({ role, content }) => ({ role, content }))));
+      })
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);

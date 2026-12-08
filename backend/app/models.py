@@ -31,6 +31,7 @@ class User(Base):
     water: Mapped[list["WaterLog"]] = relationship(cascade="all, delete-orphan")
     custom_foods: Mapped[list["CustomFood"]] = relationship(cascade="all, delete-orphan")
     measurements: Mapped[list["Measurement"]] = relationship(cascade="all, delete-orphan")
+    feedback: Mapped[list["Feedback"]] = relationship(cascade="all, delete-orphan")
 
 
 class Message(Base):
@@ -155,3 +156,15 @@ class Measurement(Base):
     neck_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     arm_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     thigh_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+
+
+class Feedback(Base):
+    """Help and support messages (72). Read them in the database or the server log."""
+    __tablename__ = "feedback"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    message: Mapped[str] = mapped_column(Text)
+    page: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

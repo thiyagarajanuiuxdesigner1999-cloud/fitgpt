@@ -50,13 +50,14 @@ def _profile_context(profile: Optional[Profile]) -> str:
     )
 
 
-async def stream_chat(messages: List[ChatMessage], profile: Optional[Profile]) -> AsyncIterator[str]:
+async def stream_chat(messages: List[ChatMessage], profile: Optional[Profile], language: str = "English") -> AsyncIterator[str]:
     if not is_live():
         async for chunk in _mock_stream(messages[-1].content, profile):
             yield chunk
         return
 
-    payload = [{"role": "system", "content": SYSTEM_PROMPT + _profile_context(profile)}]
+    reply_in = "" if language == "English" else f"\nAlways reply in {language}, in simple everyday words. Keep exercise names in English."
+    payload = [{"role": "system", "content": SYSTEM_PROMPT + _profile_context(profile) + reply_in}]
     payload += [m.model_dump() for m in messages]
     try:
         stream = await _get_client().chat.completions.create(

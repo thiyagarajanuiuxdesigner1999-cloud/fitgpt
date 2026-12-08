@@ -52,3 +52,14 @@ def test_export_my_data(client):
     assert len(data["weights"]) == 1
     assert "password_hash" not in r.text
     assert client.get("/api/auth/export").status_code == 401
+
+
+def test_feedback_and_language(client):
+    h = register(client, "help@example.com")
+    assert client.post("/api/feedback", json={"kind": "problem", "message": "The timer froze on set 3"}, headers=h).status_code == 201
+    assert client.post("/api/feedback", json={"message": "hi"}, headers=h).status_code == 422
+    assert client.post("/api/feedback", json={"message": "no account here"}).status_code == 401
+    assert client.get("/api/auth/export", headers=h).json()["support_messages"][0]["kind"] == "problem"
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "hello"}], "language": "Tamil"}, headers=h)
+    assert r.status_code == 200
+    assert client.post("/api/chat", json={"messages": [{"role": "user", "content": "hello"}], "language": "Klingon"}, headers=h).status_code == 422

@@ -11,6 +11,7 @@ import AppShell from "./ui/AppShell.jsx";
 import Home from "./screens/Home.jsx";
 import { AssessComposition, AssessFitness, AssessIntro, AssessMeasure, AssessResults, BuildingPlan, NotificationPrompt } from "./assess/Assess.jsx";
 import { CoachChat, CoachHome } from "./screens/Coach.jsx";
+import { CoachHistory, DevicesScreen, HelpScreen, LanguageScreen, UnitsScreen } from "./screens/More.jsx";
 import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
 import { ExerciseScreen, PlanScreen, SessionScreen, WorkoutRunner } from "./workouts/Workouts.jsx";
@@ -117,7 +118,11 @@ export default function App() {
     const q = new URLSearchParams(query).get("q") || "";
     return (
       <AppShell active="coach">
-        {path === "/coach/chat" ? <CoachChat profile={profile} initial={q} /> : <CoachHome />}
+        {path === "/coach/chat" ? (() => {
+          const qp = new URLSearchParams(query);
+          const num = (k) => (qp.get(k) ? Number(qp.get(k)) : null);
+          return <CoachChat key={`${qp.get("from")}-${qp.get("new")}`} profile={profile} initial={q} from={num("from")} to={num("to")} fresh={qp.get("new") === "1"} />;
+        })() : path === "/coach/history" ? <CoachHistory /> : <CoachHome />}
       </AppShell>
     );
   }
@@ -164,7 +169,10 @@ export default function App() {
     return <AppShell active="home">{screen}</AppShell>;
   }
   if (section === "settings") {
-    return <AppShell active="profile"><Settings onLogout={logout} /></AppShell>;
+    const sub = path.split("/")[2];
+    const screen = sub === "units" ? <UnitsScreen /> : sub === "language" ? <LanguageScreen />
+      : sub === "devices" ? <DevicesScreen /> : sub === "help" ? <HelpScreen /> : <Settings onLogout={logout} />;
+    return <AppShell active="profile">{screen}</AppShell>;
   }
   if (section === "muscle-lab") {
     const [, , k, go] = path.split("/");

@@ -2,6 +2,7 @@ import { useState } from "react";
 import logo from "../assets/opt/logo-small.webp";
 import Icon from "../ui/icons.jsx";
 import { goBack, navigate } from "../ui/router.js";
+import { currentLanguage } from "./More.jsx";
 import "./misc.css";
 
 const loadUnits = () => { try { return { height: "cm", weight: "kg", ...JSON.parse(localStorage.getItem("fitgpt-units") || "{}") }; } catch { return { height: "cm", weight: "kg" }; } };
@@ -25,10 +26,8 @@ export function LogoutSheet({ onCancel, onConfirm }) {
 
 // 58 Settings
 export default function Settings({ onLogout }) {
-  const [units, setUnits] = useState(loadUnits);
-  const [unitsOpen, setUnitsOpen] = useState(false);
+  const [units] = useState(loadUnits);
   const [confirm, setConfirm] = useState(false);
-  const setU = (patch) => { const u = { ...units, ...patch }; setUnits(u); try { localStorage.setItem("fitgpt-units", JSON.stringify(u)); } catch { /* optional */ } };
 
   return (
     <main className="fg-screen settings">
@@ -38,21 +37,12 @@ export default function Settings({ onLogout }) {
       </header>
       <h1 className="fg-h1 settings__title">Settings</h1>
       <div className="settings__list">
-        <button className="settings__row" onClick={() => setUnitsOpen(!unitsOpen)} aria-expanded={unitsOpen}>
-          <span><strong>Units</strong><small>{units.weight}, {units.height}</small></span><i>{unitsOpen ? "⌄" : "›"}</i>
-        </button>
-        {unitsOpen && (
-          <div className="settings__units">
-            {[["weight", ["kg", "lb"]], ["height", ["cm", "ft"]]].map(([k, opts]) => (
-              <div key={k}><span>{k === "weight" ? "Weight" : "Height"}</span>
-                <span className="settings__seg">{opts.map((o) => <button key={o} className={units[k] === o ? "on" : ""} onClick={() => setU({ [k]: o })}>{o}</button>)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="settings__row settings__row--static"><span><strong>Language</strong><small>English</small></span></div>
+        <button className="settings__row" onClick={() => navigate("/settings/units")}><span><strong>Units</strong><small>{units.weight}, {units.height === "ft" ? "ft/in" : units.height}, {units.distance || "km"}</small></span><i>›</i></button>
+        <button className="settings__row" onClick={() => navigate("/settings/language")}><span><strong>Language</strong><small>{currentLanguage()}</small></span><i>›</i></button>
+        <button className="settings__row" onClick={() => navigate("/settings/devices")}><span><strong>Connected devices</strong><small>Apple Health, Health Connect, Garmin</small></span><i>›</i></button>
         <button className="settings__row" onClick={() => navigate("/profile/privacy")}><span><strong>Privacy and data</strong><small>Policy, terms, delete account</small></span><i>›</i></button>
         <button className="settings__row" onClick={() => navigate("/notifications")}><span><strong>Notifications</strong><small>Today's updates</small></span><i>›</i></button>
+        <button className="settings__row" onClick={() => navigate("/settings/help")}><span><strong>Help and support</strong><small>Questions and contact</small></span><i>›</i></button>
       </div>
       <button className="fg-btn fg-btn--danger settings__logout" onClick={() => setConfirm(true)}>Log out</button>
       {confirm && <LogoutSheet onCancel={() => setConfirm(false)} onConfirm={onLogout} />}

@@ -22,13 +22,13 @@ from . import entitlements, foods, llm, nutrition, workouts  # noqa: E402
 from .auth import create_access_token, current_user  # noqa: E402
 from .database import Base, SessionLocal, engine, get_db  # noqa: E402
 from .fitness import compute_metrics, navy_body_fat  # noqa: E402
-from .models import CustomFood, MealLog, Measurement, Message, Plan, User, WaterLog, WeightEntry, WorkoutLog  # noqa: E402
+from .models import CustomFood, Feedback, MealLog, Measurement, Message, Plan, User, WaterLog, WeightEntry, WorkoutLog  # noqa: E402
 from .passwords import hash_password, verify_password  # noqa: E402
 from .ratelimit import RateLimiter, client_ip  # noqa: E402
 from .schemas import (  # noqa: E402
     PlanUpdate, ChangePasswordRequest, MeasurementIn, MeasurementOut, UpdateMeRequest, AnalyzeRequest, AnalyzeResult, CustomFoodIn, DaySummary, DayTotal, FoodItem, FoodOut, MealIn, MealOut, NutritionTargets, Totals, WaterIn, WaterOut,
     ChatRequest, LoginRequest, MessageOut, Metrics, PlanRequest, Profile,
-    DeleteAccountRequest, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutIn, WorkoutOut, WorkoutPlan, WorkoutSaved,
+    DeleteAccountRequest, FeedbackIn, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutIn, WorkoutOut, WorkoutPlan, WorkoutSaved,
 )
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -173,6 +173,7 @@ def export_data(user: User = Depends(current_user), db: Session = Depends(get_db
         "water": _rows(db, WaterLog, user.id),
         "weights": _rows(db, WeightEntry, user.id),
         "measurements": _rows(db, Measurement, user.id),
+        "support_messages": _rows(db, Feedback, user.id),
     }
     body = json.dumps(data, ensure_ascii=False, indent=2)
     return Response(content=body, media_type="application/json",
@@ -189,6 +190,16 @@ def delete_account(req: DeleteAccountRequest, request: Request, user: User = Dep
     db.commit()
     log.info("Deleted account %s", user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post("/api/feedback", status_code=status.HTTP_201_CREATED)
+def send_feedback(req: FeedbackIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """72 Help and support: store the message so the team can reply by email."""
+    auth_limiter.check("feedback:" + client_ip(request))
+    db.add(Feedback(user_id=user.id, kind=req.kind, message=req.message.strip(), page=req.page))
+    db.commit()
+    log.info("Feedback (%s) from user %s", req.kind, user.id)
+    return {"ok": True}
 
 
 @app.put("/api/profile", response_model=UserOut)
@@ -216,7 +227,7 @@ async def chat(req: ChatRequest, user: User = Depends(current_user), db: Session
     async def stream_and_save():
         reply: List[str] = []
         try:
-            async for token in llm.stream_chat(req.messages, profile):
+            async for token in llm.stream_chat(req.messages, profile, req.language):
                 reply.append(token)
                 yield token
         finally:  # runs even if the user presses Stop, so partial answers are kept
@@ -236,7 +247,7 @@ async def chat(req: ChatRequest, user: User = Depends(current_user), db: Session
 @app.get("/api/history", response_model=List[MessageOut])
 def history(limit: int = 50, user: User = Depends(current_user), db: Session = Depends(get_db)):
     rows = db.scalars(
-        select(Message).where(Message.user_id == user.id).order_by(Message.id.desc()).limit(min(max(limit, 1), 200))
+        select(Message).where(Message.user_id == user.id).order_by(Message.id.desc()).limit(min(max(limit, 1), 500))
     ).all()
     return [MessageOut(id=m.id, role=m.role, content=m.content, created_at=m.created_at) for m in reversed(rows)]
 

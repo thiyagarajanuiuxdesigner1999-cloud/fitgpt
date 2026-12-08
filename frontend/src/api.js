@@ -49,7 +49,7 @@ export const getHealth = () => json("/api/health");
 export const getMetrics = (profile) => json("/api/metrics", { method: "POST", body: profile });
 
 // History and plans
-export const getHistory = () => json("/api/history?limit=50");
+export const getHistory = (limit = 50) => json(`/api/history?limit=${limit}`);
 export const clearHistory = () => request("/api/history", { method: "DELETE" });
 export const createPlan = (payload) => json("/api/plan", { method: "POST", body: payload });
 export const getPlans = () => json("/api/plans");
@@ -58,7 +58,9 @@ export const deletePlan = (id) => request(`/api/plans/${id}`, { method: "DELETE"
 
 /** Streams the chat reply, calling onToken for each chunk as it arrives. */
 export async function streamChat(messages, profile, onToken, signal) {
-  const res = await request("/api/chat", { method: "POST", body: { messages, profile }, signal });
+  let language = "English";
+  try { language = localStorage.getItem("fitgpt-language") || "English"; } catch { /* optional */ }
+  const res = await request("/api/chat", { method: "POST", body: { messages, profile, language }, signal });
   if (!res.body) throw new Error("Streaming not supported by this browser");
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -111,3 +113,6 @@ export async function exportData() {
   const res = await request("/api/auth/export");
   return res.blob();
 }
+
+// 72 Help and support
+export const sendFeedback = (kind, message, page) => json("/api/feedback", { method: "POST", body: { kind, message, page } });
