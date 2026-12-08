@@ -13,3 +13,5 @@
 /* Existing screens shown inside the new shell until their Figma versions are built */
 .legacy { padding-top: max(16px, env(safe-area-inset-top)); }
 .legacy__h { font-size: 1.1rem; margin: 18px 4px 0; }
+.legacy .legacy__settings { width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 4px; border-radius: 14px; cursor: pointer;
+  background: rgba(22, 22, 24, 0.8); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; font: 600 15px Inter, system-ui, sans-serif; }

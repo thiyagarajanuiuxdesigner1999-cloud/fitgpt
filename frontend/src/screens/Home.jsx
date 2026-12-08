@@ -18,6 +18,9 @@ import nutritionIcon from "../assets/opt/home-nutrition.webp";
 import progressIcon from "../assets/opt/home-progress.webp";
 import { getMetrics, getPlans, getProgress } from "../api.js";
 import { navigate } from "../ui/router.js";
+import Menu from "./Menu.jsx";
+import { LogoutSheet } from "./Settings.jsx";
+import { EmptyHome } from "./Status.jsx";
 import "./home.css";
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "GOOD MORNING" : h < 17 ? "GOOD AFTERNOON" : "GOOD EVENING"; };
@@ -25,31 +28,35 @@ const fmt = (n) => (n == null ? "—" : Math.round(n).toLocaleString());
 
 // 18 Home Dashboard. Shows only real data: targets from the profile, the latest saved plan and
 // logged weights. Steps and calories burned appear once a device is connected (71).
-export default function Home({ user, profile }) {
+export default function Home({ user, profile, onLogout }) {
   const [metrics, setMetrics] = useState(null);
   const [plan, setPlan] = useState(undefined);
-  const [weights, setWeights] = useState([]);
+  const [weights, setWeights] = useState(null);
+  const [menu, setMenu] = useState(false);
+  const [confirm, setConfirm] = useState(false);
 
   useEffect(() => {
     getMetrics(profile).then(setMetrics).catch(() => {});
   }, [profile]);
   useEffect(() => {
     getPlans().then((p) => setPlan(p[0] || null)).catch(() => setPlan(null));
-    getProgress().then(setWeights).catch(() => {});
+    getProgress().then(setWeights).catch(() => setWeights([]));
   }, []);
 
+  if (plan === null && weights && weights.length === 0) return <EmptyHome />; // 60
+  const ws = weights || [];
   const firstName = (user.name || "").split(" ")[0];
   const day = plan?.plan?.days?.[0];
-  const loggedToday = weights.some((w) => w.day === new Date().toLocaleDateString("en-CA"));
-  const setupDone = [Boolean(profile?.goal), Boolean(plan), weights.length > 0];
+  const loggedToday = ws.some((w) => w.day === new Date().toLocaleDateString("en-CA"));
+  const setupDone = [Boolean(profile?.goal), Boolean(plan), ws.length > 0];
   const dailyGoal = Math.round((setupDone.filter(Boolean).length / setupDone.length) * 100);
 
   return (
     <main className="fg-screen home">
       <header className="fg-header home__header">
-        <button className="home__icon" aria-label="Menu" onClick={() => navigate("/profile")}><img src={menu} alt="" /></button>
+        <button className="home__icon" aria-label="Menu" onClick={() => setMenu(true)}><img src={menu} alt="" /></button>
         <img className="fg-logo" src={logo} alt="FITGPT" />
-        <button className="home__icon" aria-label="Notification settings" onClick={() => navigate("/profile")}><img src={bell} alt="" /></button>
+        <button className="home__icon" aria-label="Notifications" onClick={() => navigate("/notifications")}><img src={bell} alt="" /></button>
       </header>
 
       <section className="home__hero">
@@ -95,7 +102,7 @@ export default function Home({ user, profile }) {
         <span className="home__macros">
           <span><small>PROTEIN</small><b>0 / {metrics ? `${metrics.protein_g}g` : "—"}</b></span>
           <span><small>WATER</small><b>{metrics ? `${metrics.water_l} L` : "—"}</b></span>
-          <span><small>WEIGHT</small><b>{weights.length ? `${weights[weights.length - 1].weight_kg} kg` : `${profile?.weight_kg ?? "—"} kg`}</b></span>
+          <span><small>WEIGHT</small><b>{ws.length ? `${ws[ws.length - 1].weight_kg} kg` : `${profile?.weight_kg ?? "—"} kg`}</b></span>
         </span>
         {!loggedToday && <span className="home__hint">Meal logging arrives with the nutrition update — tap to log today's weight.</span>}
       </button>
@@ -109,6 +116,8 @@ export default function Home({ user, profile }) {
           <Quick img={progressIcon} title="Progress" sub="Your achievements" to="/progress" />
         </div>
       </section>
+      <Menu open={menu} onClose={() => setMenu(false)} user={user} profile={profile} weights={ws} active="/" onLogout={() => setConfirm(true)} />
+      {confirm && <LogoutSheet onCancel={() => setConfirm(false)} onConfirm={onLogout} />}
     </main>
   );
 }

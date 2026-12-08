@@ -10,6 +10,8 @@ import { navigate, useRoute } from "./ui/router.js";
 import AppShell from "./ui/AppShell.jsx";
 import Home from "./screens/Home.jsx";
 import { CoachChat, CoachHome } from "./screens/Coach.jsx";
+import Notifications from "./screens/Notifications.jsx";
+import Settings from "./screens/Settings.jsx";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
 import PlanGenerator from "./components/PlanGenerator.jsx";
@@ -43,6 +45,7 @@ export default function App() {
     setToken(null);
     setUser(null);
     profileLoaded.current = false;
+    navigate("/", { replace: true });
   }
 
   function signedIn(u) {
@@ -114,7 +117,13 @@ export default function App() {
     );
   }
   if (section === "home" || route === "/") {
-    return <AppShell active="home"><Home user={user} profile={profile} /></AppShell>;
+    return <AppShell active="home"><Home user={user} profile={profile} onLogout={logout} /></AppShell>;
+  }
+  if (section === "notifications") {
+    return <AppShell active="home"><Notifications profile={profile} /></AppShell>;
+  }
+  if (section === "settings") {
+    return <AppShell active="profile"><Settings onLogout={logout} /></AppShell>;
   }
   return (
     <AppShell active={section}>
@@ -125,7 +134,7 @@ export default function App() {
           <Calculator profile={profile} />
         </>)}
         {section === "profile" && (<>
-          <div className="who">{badge}</div>
+          <button className="legacy__settings" onClick={() => navigate("/settings")}>Settings ›</button>
           <ProfileForm profile={profile} onChange={setProfile} />
           <Account user={user} onLogout={logout} onDeleted={() => { logout(); navigate("/", { replace: true }); }} />
         </>)}
