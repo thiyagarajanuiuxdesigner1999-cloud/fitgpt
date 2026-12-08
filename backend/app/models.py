@@ -27,6 +27,9 @@ class User(Base):
     subscription: Mapped[Optional["Subscription"]] = relationship(cascade="all, delete-orphan", single_parent=True)
     usage: Mapped[list["UsageCounter"]] = relationship(cascade="all, delete-orphan")
     workouts: Mapped[list["WorkoutLog"]] = relationship(cascade="all, delete-orphan")
+    meals: Mapped[list["MealLog"]] = relationship(cascade="all, delete-orphan")
+    water: Mapped[list["WaterLog"]] = relationship(cascade="all, delete-orphan")
+    custom_foods: Mapped[list["CustomFood"]] = relationship(cascade="all, delete-orphan")
 
 
 class Message(Base):
@@ -101,3 +104,38 @@ class WorkoutLog(Base):
     duration_s: Mapped[int] = mapped_column(default=0)
     feeling: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
     data_json: Mapped[str] = mapped_column(Text)  # exercises with their sets
+
+
+class MealLog(Base):
+    __tablename__ = "meal_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    meal: Mapped[str] = mapped_column(String(16))
+    source: Mapped[str] = mapped_column(String(16), default="search")
+    items_json: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class WaterLog(Base):
+    __tablename__ = "water_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    ml: Mapped[int] = mapped_column()
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class CustomFood(Base):
+    __tablename__ = "custom_foods"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    portion: Mapped[str] = mapped_column(String(40))
+    kcal: Mapped[float] = mapped_column(Float)
+    protein_g: Mapped[float] = mapped_column(Float, default=0)
+    carbs_g: Mapped[float] = mapped_column(Float, default=0)
+    fat_g: Mapped[float] = mapped_column(Float, default=0)

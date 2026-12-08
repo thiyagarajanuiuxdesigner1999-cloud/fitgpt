@@ -13,6 +13,7 @@ import { CoachChat, CoachHome } from "./screens/Coach.jsx";
 import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
 import { ExerciseScreen, PlanScreen, SessionScreen, WorkoutRunner } from "./workouts/Workouts.jsx";
+import { CameraScreen, CustomFoodScreen, FoodSearchScreen, MealDraftScreen, MealSavedScreen, NutritionScreen, PlannedMealScreen, PortionScreen, TargetsScreen, WaterScreen } from "./nutrition/Nutrition.jsx";
 import { CalendarScreen, EditPlanScreen, HistoryScreen, LibraryScreen, PastWorkoutScreen, WorkoutSettingsScreen } from "./workouts/Manage.jsx";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
@@ -139,6 +140,22 @@ export default function App() {
                     : parts[2] === "history" ? <HistoryScreen />
                       : <PlanScreen key={query} profile={profile} rebuild={qp.get("rebuild") === "1"} />;
     return <AppShell active="plan" hideNav={parts[4] === "go"}>{screen}</AppShell>;
+  }
+  if (section === "nutrition") {
+    const parts = path.split("/");
+    const qp = new URLSearchParams(query);
+    const sub = parts[2];
+    const screen = sub === "camera" ? <CameraScreen />
+      : sub === "meal" ? <MealDraftScreen />
+        : sub === "portion" ? <PortionScreen index={Number(parts[3])} />
+          : sub === "search" ? <FoodSearchScreen />
+            : sub === "custom" ? <CustomFoodScreen name={qp.get("name") || ""} />
+              : sub === "saved" ? <MealSavedScreen meal={qp.get("meal")} kcal={Number(qp.get("kcal")) || 0} day={qp.get("day")} />
+                : sub === "water" ? <WaterScreen />
+                  : sub === "targets" ? <TargetsScreen profile={profile} onProfile={setProfile} />
+                    : sub === "plan" && parts[3] ? <PlannedMealScreen meal={parts[3]} day={qp.get("day")} />
+                      : <NutritionScreen key={query} profile={profile} tab={qp.get("tab") || "today"} day={qp.get("day")} />;
+    return <AppShell active="home">{screen}</AppShell>;
   }
   if (section === "settings") {
     return <AppShell active="profile"><Settings onLogout={logout} /></AppShell>;

@@ -18,15 +18,15 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from sqlalchemy import delete, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from . import entitlements, llm, workouts  # noqa: E402
+from . import entitlements, foods, llm, nutrition, workouts  # noqa: E402
 from .auth import create_access_token, current_user  # noqa: E402
 from .database import Base, SessionLocal, engine, get_db  # noqa: E402
 from .fitness import compute_metrics  # noqa: E402
-from .models import Message, Plan, User, WeightEntry, WorkoutLog  # noqa: E402
+from .models import CustomFood, MealLog, Message, Plan, User, WaterLog, WeightEntry, WorkoutLog  # noqa: E402
 from .passwords import hash_password, verify_password  # noqa: E402
 from .ratelimit import RateLimiter, client_ip  # noqa: E402
 from .schemas import (  # noqa: E402
-    PlanUpdate,
+    PlanUpdate, AnalyzeRequest, AnalyzeResult, CustomFoodIn, DaySummary, DayTotal, FoodItem, FoodOut, MealIn, MealOut, NutritionTargets, Totals, WaterIn, WaterOut,
     ChatRequest, LoginRequest, MessageOut, Metrics, PlanRequest, Profile,
     DeleteAccountRequest, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutIn, WorkoutOut, WorkoutPlan, WorkoutSaved,
 )
@@ -303,6 +303,149 @@ def get_workout(workout_id: int, user: User = Depends(current_user), db: Session
     if row is None or row.user_id != user.id:
         raise HTTPException(status_code=404, detail="Workout not found")
     return workouts.to_out(row.id, _workout_in(row))
+
+
+# ---------- Nutrition ----------
+
+def _profile_dict(user: User) -> dict | None:
+    return json.loads(user.profile_json) if user.profile_json else None
+
+
+def _meal_out(row: MealLog) -> MealOut:
+    items = json.loads(row.items_json)
+    return MealOut(id=row.id, day=row.day, meal=row.meal, source=row.source, items=items, created_at=row.created_at,
+                   totals=Totals(**nutrition.sum_items(items)))
+
+
+def _own(db: Session, model, row_id: int, user: User, what: str):
+    row = db.get(model, row_id)
+    if row is None or row.user_id != user.id:
+        raise HTTPException(status_code=404, detail=f"{what} not found")
+    return row
+
+
+@app.get("/api/foods", response_model=List[FoodOut])
+def search_foods(q: str = "", limit: int = 30, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    q = q.strip()[:60]
+    mine = db.scalars(select(CustomFood).where(CustomFood.user_id == user.id).order_by(CustomFood.id.desc())).all()
+    mine = [c for c in mine if q.lower() in c.name.lower()] if q else mine
+    out = [FoodOut(custom_id=c.id, name=c.name, portion=c.portion, kcal=c.kcal, protein_g=c.protein_g, carbs_g=c.carbs_g, fat_g=c.fat_g) for c in mine[:10]]
+    out += [FoodOut(**{k: f[k] for k in ("name", "portion", "kcal", "protein_g", "carbs_g", "fat_g")}) for f in foods.search(q, max(1, min(limit, 60)))]
+    return out
+
+
+@app.get("/api/foods/recent", response_model=List[FoodItem])
+def recent_foods(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(MealLog).where(MealLog.user_id == user.id).order_by(MealLog.id.desc()).limit(30)).all()
+    seen, out = set(), []
+    for r in rows:
+        for it in json.loads(r.items_json):
+            key = it["name"].lower()
+            if key not in seen:
+                seen.add(key)
+                out.append(FoodItem(**{**it, "qty": 1}))
+    return out[:20]
+
+
+@app.post("/api/foods/custom", response_model=FoodOut, status_code=status.HTTP_201_CREATED)
+def add_custom_food(body: CustomFoodIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if db.query(CustomFood).filter(CustomFood.user_id == user.id).count() >= 200:
+        raise HTTPException(status_code=400, detail="You can save up to 200 foods")
+    row = CustomFood(user_id=user.id, **body.model_dump())
+    db.add(row)
+    db.commit()
+    return FoodOut(custom_id=row.id, **body.model_dump())
+
+
+@app.delete("/api/foods/custom/{food_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_custom_food(food_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    db.delete(_own(db, CustomFood, food_id, user, "Food"))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.get("/api/nutrition/day", response_model=DaySummary)
+def nutrition_day(day: date, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    meals = db.scalars(select(MealLog).where(MealLog.user_id == user.id, MealLog.day == day).order_by(MealLog.created_at)).all()
+    water = db.scalars(select(WaterLog).where(WaterLog.user_id == user.id, WaterLog.day == day).order_by(WaterLog.created_at)).all()
+    outs = [_meal_out(m) for m in meals]
+    totals = nutrition.sum_items([it.model_dump() for m in outs for it in m.items])
+    return DaySummary(day=day, targets=NutritionTargets(**nutrition.targets(_profile_dict(user))), totals=Totals(**totals),
+                      water_ml=sum(w.ml for w in water), meals=outs,
+                      water=[WaterOut(id=w.id, day=w.day, ml=w.ml, created_at=w.created_at) for w in water])
+
+
+@app.get("/api/nutrition/days", response_model=List[DayTotal])
+def nutrition_days(end: date, days: int = 14, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    days = max(1, min(days, 60))
+    start = end - timedelta(days=days - 1)
+    meals = db.scalars(select(MealLog).where(MealLog.user_id == user.id, MealLog.day >= start, MealLog.day <= end)).all()
+    water = db.scalars(select(WaterLog).where(WaterLog.user_id == user.id, WaterLog.day >= start, WaterLog.day <= end)).all()
+    out = []
+    for i in range(days):
+        d = start + timedelta(days=i)
+        day_meals = [m for m in meals if m.day == d]
+        t = nutrition.sum_items([it for m in day_meals for it in json.loads(m.items_json)])
+        out.append(DayTotal(day=d, water_ml=sum(w.ml for w in water if w.day == d), meals=len(day_meals), **t))
+    return out
+
+
+@app.get("/api/nutrition/plan")
+def nutrition_plan(day: date, user: User = Depends(current_user)):
+    profile = _profile_dict(user)
+    return nutrition.meal_plan(profile, day.toordinal(), veg=bool(profile and profile.get("diet") == "veg"))
+
+
+@app.post("/api/meals", response_model=MealOut, status_code=status.HTTP_201_CREATED)
+def log_meal(body: MealIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    row = MealLog(user_id=user.id, day=body.day, meal=body.meal, source=body.source,
+                  items_json=json.dumps([i.model_dump() for i in body.items]))
+    db.add(row)
+    db.commit()
+    return _meal_out(row)
+
+
+@app.put("/api/meals/{meal_id}", response_model=MealOut)
+def update_meal(meal_id: int, body: MealIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    row = _own(db, MealLog, meal_id, user, "Meal")
+    row.day, row.meal = body.day, body.meal
+    row.items_json = json.dumps([i.model_dump() for i in body.items])
+    db.commit()
+    return _meal_out(row)
+
+
+@app.delete("/api/meals/{meal_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_meal(meal_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    db.delete(_own(db, MealLog, meal_id, user, "Meal"))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.post("/api/meals/analyze", response_model=AnalyzeResult)
+async def analyze_meal(body: AnalyzeRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    ai_limiter.check(f"user:{user.id}")
+    entitlements.consume(db, user.id, "meal_scan")
+    try:
+        items, demo = await llm.analyze_meal(body.image)
+    except Exception as exc:
+        log.exception("Meal photo analysis failed")
+        raise HTTPException(status_code=502, detail=f"Could not read the photo: {type(exc).__name__}")
+    return AnalyzeResult(items=items, demo=demo)
+
+
+@app.post("/api/water", response_model=WaterOut, status_code=status.HTTP_201_CREATED)
+def log_water(body: WaterIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    row = WaterLog(user_id=user.id, day=body.day, ml=body.ml)
+    db.add(row)
+    db.commit()
+    return WaterOut(id=row.id, day=row.day, ml=row.ml, created_at=row.created_at)
+
+
+@app.delete("/api/water/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_water(entry_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    db.delete(_own(db, WaterLog, entry_id, user, "Entry"))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------- FitGPT Pro ----------

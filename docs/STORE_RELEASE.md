@@ -167,3 +167,10 @@ Keywords (App Store, ≤100 chars): `fitness,workout,ai coach,gym,calorie,protei
 5. In the app, the RevenueCat SDK logs users in with their FitGPT user ID (`Purchases.logIn(userId)`), so purchases map to accounts and "Restore purchases" works on new devices.
 
 **Store rules the paywall already follows:** price, billing period and trial length shown before purchase; auto-renew and cancellation terms; links to Terms and Privacy; a Restore purchases button; no misleading "free" claims. Free users always keep core tracking, so the app is still useful without paying.
+
+## 6. Meal photos (camera)
+
+- The Android build adds the `CAMERA` permission automatically (camera is optional, so phones without one can still install).
+- Meal photos are shrunk to 1024 px on the phone, sent to OpenAI to estimate the foods, and **not stored** on the server. Declare this in Google Play's Data safety form ("Photos: collected, not shared, processed ephemerally, used for app functionality") and in Apple's privacy labels.
+- On iOS, add `NSCameraUsageDescription` ("FITGPT uses the camera to estimate calories from your meal photos.") and `NSPhotoLibraryUsageDescription` to `ios/App/App/Info.plist` when you create the iOS project.
+- Without `OPENAI_API_KEY` the server returns a sample estimate and the app says so. Optional: `OPENAI_VISION_MODEL` (defaults to `OPENAI_MODEL`).

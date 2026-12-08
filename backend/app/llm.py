@@ -7,7 +7,7 @@ import os
 from typing import AsyncIterator, List, Optional
 
 from .fitness import compute_metrics
-from .schemas import ChatMessage, PlanRequest, Profile, WorkoutPlan
+from .schemas import ChatMessage, FoodItem, PlanRequest, Profile, WorkoutPlan
 
 MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
@@ -90,6 +90,40 @@ async def generate_plan(req: PlanRequest) -> WorkoutPlan:
         ],
     )
     return WorkoutPlan.model_validate(json.loads(resp.choices[0].message.content))
+
+
+VISION_MODEL = os.getenv("OPENAI_VISION_MODEL", MODEL)
+
+
+async def analyze_meal(image_data_url: str) -> tuple[list[FoodItem], bool]:
+    """Estimates the foods on a plate. Returns (items, demo)."""
+    if not is_live():
+        from .nutrition import demo_estimate
+
+        return [FoodItem.model_validate(i) for i in demo_estimate()], True
+    instructions = (
+        "Identify the foods in this meal photo and estimate each portion. Reply as JSON: "
+        '{"items": [{"name": str, "portion": str, "kcal": number, "protein_g": number, "carbs_g": number, "fat_g": number}]}. '
+        "Use common names (Indian dishes by their usual name), one item per dish, at most 8 items. "
+        'If the photo does not show food, reply {"items": []}.'
+    )
+    resp = await _get_client().chat.completions.create(
+        model=VISION_MODEL,
+        response_format={"type": "json_object"},
+        temperature=0.2,
+        messages=[{"role": "user", "content": [
+            {"type": "text", "text": instructions},
+            {"type": "image_url", "image_url": {"url": image_data_url, "detail": "low"}},
+        ]}],
+    )
+    raw = json.loads(resp.choices[0].message.content).get("items", [])[:8]
+    items = []
+    for r in raw:
+        try:
+            items.append(FoodItem.model_validate({**r, "qty": 1}))
+        except Exception:  # skip anything the model got badly wrong
+            continue
+    return items, False
 
 
 # ---------- Mock mode ----------

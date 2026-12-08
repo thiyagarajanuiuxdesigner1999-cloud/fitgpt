@@ -17,10 +17,10 @@ function buildFeed({ plan, metrics, weights, profile }) {
   else items.push({ id: "make-plan", cat: "Workouts", icon: "dumbbell", title: "Create your first plan",
     body: "The AI builds it from your goal, days and equipment", to: "/plan", when: "Today" });
   if (metrics) {
-    items.push({ id: `water-${today}`, cat: "Nutrition", icon: "drop", tone: "blue", title: "Time to hydrate",
-      body: `Your daily water goal is ${metrics.water_l} L`, to: "/progress", when: "Today" });
+    if (localStorage.getItem("fitgpt-water-reminders") !== "off") items.push({ id: `water-${today}`, cat: "Nutrition", icon: "drop", tone: "blue", title: "Time to hydrate",
+      body: `Your daily water goal is ${metrics.water_l} L`, to: "/nutrition/water", when: "Today" });
     items.push({ id: `protein-${today}`, cat: "Nutrition", icon: "flame", title: "Protein target",
-      body: `Aim for ${metrics.protein_g} g of protein today`, to: "/coach/chat?q=" + encodeURIComponent("Give me easy high-protein meals for today."), when: "Today" });
+      body: `Aim for ${metrics.protein_g} g of protein today`, to: "/nutrition", when: "Today" });
   }
   if (!weights.some((w) => w.day === today)) items.push({ id: `weigh-${today}`, cat: "Progress", icon: "chart", tone: "purple", title: "Log today's weight",
     body: "Keep your progress chart up to date", to: "/progress", when: "Today" });

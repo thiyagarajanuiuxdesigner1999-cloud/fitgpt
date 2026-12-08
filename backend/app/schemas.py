@@ -23,6 +23,14 @@ class Profile(BaseModel):
     session_minutes: Optional[int] = Field(default=None, ge=10, le=180)
     experience: Optional[Literal["beginner", "intermediate", "advanced"]] = None
     equipment: List[Literal["dumbbells", "barbell", "machines", "bands", "bodyweight", "kettlebell"]] = Field(default_factory=list, max_length=6)
+    # 87 Nutrition targets (optional; automatic from the profile unless custom)
+    diet: Optional[Literal["veg", "egg", "nonveg"]] = None
+    targets_mode: Optional[Literal["auto", "custom"]] = None
+    kcal_target: Optional[int] = Field(default=None, ge=1000, le=6000)
+    protein_target: Optional[int] = Field(default=None, ge=20, le=400)
+    carbs_target: Optional[int] = Field(default=None, ge=0, le=900)
+    fat_target: Optional[int] = Field(default=None, ge=15, le=300)
+    water_target_ml: Optional[int] = Field(default=None, ge=1000, le=8000)
 
 
 class Metrics(BaseModel):
@@ -190,3 +198,94 @@ class WorkoutSaved(BaseModel):
     workout: WorkoutOut
     new_bests: List[PersonalBest]
     streak_days: int
+
+
+# ---------- Nutrition ----------
+
+MealType = Literal["breakfast", "lunch", "snack", "dinner"]
+
+
+class FoodItem(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    portion: str = Field(min_length=1, max_length=40)
+    qty: float = Field(default=1, gt=0, le=20)
+    kcal: float = Field(ge=0, le=3000)
+    protein_g: float = Field(default=0, ge=0, le=300)
+    carbs_g: float = Field(default=0, ge=0, le=500)
+    fat_g: float = Field(default=0, ge=0, le=300)
+
+
+class Totals(BaseModel):
+    kcal: float
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+
+
+class MealIn(BaseModel):
+    day: date
+    meal: MealType
+    source: Literal["photo", "search", "manual", "plan"] = "search"
+    items: List[FoodItem] = Field(min_length=1, max_length=30)
+
+
+class MealOut(MealIn):
+    id: int
+    created_at: datetime
+    totals: Totals
+
+
+class WaterIn(BaseModel):
+    day: date
+    ml: int = Field(ge=50, le=2000)
+
+
+class WaterOut(WaterIn):
+    id: int
+    created_at: datetime
+
+
+class NutritionTargets(BaseModel):
+    mode: Literal["auto", "custom"]
+    kcal: int
+    protein_g: int
+    carbs_g: int
+    fat_g: int
+    water_ml: int
+
+
+class DaySummary(BaseModel):
+    day: date
+    targets: NutritionTargets
+    totals: Totals
+    water_ml: int
+    meals: List[MealOut]
+    water: List[WaterOut]
+
+
+class DayTotal(Totals):
+    day: date
+    water_ml: int
+    meals: int
+
+
+class CustomFoodIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    portion: str = Field(min_length=1, max_length=40)
+    kcal: float = Field(ge=0, le=3000)
+    protein_g: float = Field(default=0, ge=0, le=300)
+    carbs_g: float = Field(default=0, ge=0, le=500)
+    fat_g: float = Field(default=0, ge=0, le=300)
+
+
+class FoodOut(CustomFoodIn):
+    custom_id: Optional[int] = None
+
+
+class AnalyzeRequest(BaseModel):
+    image: str = Field(min_length=32, max_length=8_000_000, pattern=r"^data:image/(jpeg|png|webp);base64,")
+
+
+class AnalyzeResult(BaseModel):
+    items: List[FoodItem]
+    demo: bool = False

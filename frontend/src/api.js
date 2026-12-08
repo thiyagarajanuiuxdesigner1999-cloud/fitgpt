@@ -84,3 +84,17 @@ export const getBillingStatus = () => json("/api/billing/status");
 export const saveWorkout = (w) => json("/api/workouts", { method: "POST", body: w });
 export const getWorkouts = () => json("/api/workouts?limit=200");
 export const getWorkout = (id) => json(`/api/workouts/${id}`);
+
+// Nutrition
+export const getNutritionDay = (day) => json(`/api/nutrition/day?day=${day}`);
+export const getNutritionDays = (end, days = 14) => json(`/api/nutrition/days?end=${end}&days=${days}`);
+export const getMealPlan = (day) => json(`/api/nutrition/plan?day=${day}`);
+export const searchFoods = (q) => json(`/api/foods?q=${encodeURIComponent(q)}`);
+export const getRecentFoods = () => json("/api/foods/recent");
+export const addCustomFood = (f) => json("/api/foods/custom", { method: "POST", body: f });
+export const logMeal = (m) => json("/api/meals", { method: "POST", body: m });
+export const updateMeal = (id, m) => json(`/api/meals/${id}`, { method: "PUT", body: m });
+export const deleteMeal = (id) => request(`/api/meals/${id}`, { method: "DELETE" });
+export const analyzeMeal = (image) => json("/api/meals/analyze", { method: "POST", body: { image } });
+export const logWater = (day, ml) => json("/api/water", { method: "POST", body: { day, ml } });
+export const deleteWater = (id) => request(`/api/water/${id}`, { method: "DELETE" });

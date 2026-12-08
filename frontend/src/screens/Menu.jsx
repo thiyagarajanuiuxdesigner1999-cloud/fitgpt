@@ -7,7 +7,7 @@ const GOAL_LABEL = { lose: "Fat Loss Plan", gain: "Muscle Gain Plan", fitness: "
 const ITEMS = [
   { icon: "home", label: "Home", to: "/" },
   { icon: "plan", label: "My Plan", to: "/plan" },
-  { icon: "food", label: "Nutrition targets", to: "/progress" },
+  { icon: "food", label: "Nutrition", to: "/nutrition" },
   { icon: "coach", label: "AI Coach", to: "/coach" },
   { icon: "progress", label: "Progress", to: "/progress" },
   { icon: "settings", label: "Settings", to: "/settings" },

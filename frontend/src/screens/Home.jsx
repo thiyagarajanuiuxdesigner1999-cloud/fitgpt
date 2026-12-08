@@ -16,7 +16,8 @@ import coachIcon from "../assets/opt/home-coach.webp";
 import workoutsIcon from "../assets/opt/home-workouts.webp";
 import nutritionIcon from "../assets/opt/home-nutrition.webp";
 import progressIcon from "../assets/opt/home-progress.webp";
-import { getMetrics, getPlans, getProgress } from "../api.js";
+import { getMetrics, getNutritionDay, getPlans, getProgress } from "../api.js";
+import { iso } from "../nutrition/util.js";
 import { navigate } from "../ui/router.js";
 import Menu from "./Menu.jsx";
 import { LogoutSheet } from "./Settings.jsx";
@@ -35,6 +36,8 @@ export default function Home({ user, profile, onLogout }) {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
 
+  const [food, setFood] = useState(null);
+  useEffect(() => { getNutritionDay(iso()).then(setFood).catch(() => {}); }, []);
   useEffect(() => {
     getMetrics(profile).then(setMetrics).catch(() => {});
   }, [profile]);
@@ -47,6 +50,7 @@ export default function Home({ user, profile, onLogout }) {
   const ws = weights || [];
   const firstName = (user.name || "").split(" ")[0];
   const day = plan?.plan?.days?.[0];
+  const kcalPct = food ? Math.round((food.totals.kcal / food.targets.kcal) * 100) : 0;
   const loggedToday = ws.some((w) => w.day === new Date().toLocaleDateString("en-CA"));
   const setupDone = [Boolean(profile?.goal), Boolean(plan), ws.length > 0];
   const dailyGoal = Math.round((setupDone.filter(Boolean).length / setupDone.length) * 100);
@@ -92,19 +96,19 @@ export default function Home({ user, profile, onLogout }) {
         <img className="home__play" src={play} alt="" />
       </button>
 
-      <button className="home__card home__nutrition" onClick={() => navigate("/progress")}>
+      <button className="home__card home__nutrition" onClick={() => navigate("/nutrition")}>
         <span className="home__label">NUTRITION TODAY</span>
         <img className="home__apple" src={apple} alt="" />
-        <strong className="home__kcal">0</strong>
-        <span className="home__muted">of {metrics ? fmt(metrics.target_calories) : "—"} kcal</span>
-        <span className="home__pct">0% completed</span>
-        <span className="home__bar"><i style={{ width: "0%" }} /></span>
+        <strong className="home__kcal">{fmt(Math.round(food?.totals.kcal || 0))}</strong>
+        <span className="home__muted">of {food ? fmt(food.targets.kcal) : metrics ? fmt(metrics.target_calories) : "—"} kcal</span>
+        <span className="home__pct">{kcalPct}% completed</span>
+        <span className="home__bar"><i style={{ width: `${Math.min(100, kcalPct)}%` }} /></span>
         <span className="home__macros">
-          <span><small>PROTEIN</small><b>0 / {metrics ? `${metrics.protein_g}g` : "—"}</b></span>
-          <span><small>WATER</small><b>{metrics ? `${metrics.water_l} L` : "—"}</b></span>
+          <span><small>PROTEIN</small><b>{Math.round(food?.totals.protein_g || 0)} / {food ? `${food.targets.protein_g}g` : metrics ? `${metrics.protein_g}g` : "—"}</b></span>
+          <span><small>WATER</small><b>{food ? `${(food.water_ml / 1000).toFixed(1)} / ${(food.targets.water_ml / 1000).toFixed(1)} L` : metrics ? `${metrics.water_l} L` : "—"}</b></span>
           <span><small>WEIGHT</small><b>{ws.length ? `${ws[ws.length - 1].weight_kg} kg` : `${profile?.weight_kg ?? "—"} kg`}</b></span>
         </span>
-        {!loggedToday && <span className="home__hint">Meal logging arrives with the nutrition update — tap to log today's weight.</span>}
+        {food && !food.meals.length && <span className="home__hint">Tap to log your first meal today — by photo or search.</span>}
       </button>
 
       <section className="home__card home__quick">
@@ -112,7 +116,7 @@ export default function Home({ user, profile, onLogout }) {
         <div className="home__grid">
           <Quick img={coachIcon} title="AI Coach" sub="fitness assistant" to="/coach" />
           <Quick img={workoutsIcon} title="Workouts" sub="Training plans" to="/plan" />
-          <Quick img={nutritionIcon} title="Nutrition" sub="Targets & calories" to="/progress" />
+          <Quick img={nutritionIcon} title="Nutrition" sub="Meals & calories" to="/nutrition" />
           <Quick img={progressIcon} title="Progress" sub="Your achievements" to="/progress" />
         </div>
       </section>
