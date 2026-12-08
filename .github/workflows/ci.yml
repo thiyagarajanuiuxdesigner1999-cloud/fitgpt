@@ -29,6 +29,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm install
+      - run: for t in $(find src -name '*.test.mjs'); do node "$t" || exit 1; done
       - run: npm run build
 
   docker:

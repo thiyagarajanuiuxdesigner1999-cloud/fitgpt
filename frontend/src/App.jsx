@@ -9,6 +9,7 @@ import { BodyScreen, DEFAULT_DRAFT, GoalScreen, TrainingScreen } from "./screens
 import { navigate, useRoute } from "./ui/router.js";
 import AppShell from "./ui/AppShell.jsx";
 import Home from "./screens/Home.jsx";
+import { AssessComposition, AssessFitness, AssessIntro, AssessMeasure, AssessResults, BuildingPlan, NotificationPrompt } from "./assess/Assess.jsx";
 import { CoachChat, CoachHome } from "./screens/Coach.jsx";
 import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
@@ -91,7 +92,7 @@ export default function App() {
     if (route === "/setup/training") {
       return <TrainingScreen draft={draft} setDraft={setDraft} onDone={(u) => {
         signedIn(u); try { localStorage.removeItem("fitgpt-setup"); } catch { /* optional */ }
-        navigate("/", { replace: true });
+        navigate("/assess", { replace: true });
       }} />;
     }
     return <GoalScreen draft={draft} setDraft={setDraft} />;
@@ -101,6 +102,16 @@ export default function App() {
   // existing working screens until their Figma versions (21+, 38+, 50+, 55+) are built.
   const [path, query = ""] = route.split("?");
   const section = path.split("/")[1] || "home";
+  // 14–16 body assessment and plan building, full screen (no tab bar)
+  if (section === "assess") {
+    const step = path.split("/")[2];
+    if (step === "1") return <AssessMeasure profile={profile} />;
+    if (step === "2") return <AssessComposition profile={profile} />;
+    if (step === "3") return <AssessFitness />;
+    if (step === "results") return <AssessResults profile={profile} />;
+    if (step === "building") return <BuildingPlan profile={profile} />;
+    return <AssessIntro />;
+  }
   if (section === "coach") {
     const q = new URLSearchParams(query).get("q") || "";
     return (
@@ -110,7 +121,7 @@ export default function App() {
     );
   }
   if (section === "home" || route === "/") {
-    return <AppShell active="home"><Home user={user} profile={profile} onLogout={logout} /></AppShell>;
+    return <AppShell active="home"><Home user={user} profile={profile} onLogout={logout} /><NotificationPrompt /></AppShell>;
   }
   if (section === "notifications") {
     return <AppShell active="home"><Notifications profile={profile} /></AppShell>;
@@ -179,5 +190,5 @@ export default function App() {
               : <ProfileScreen user={user} profile={profile} />;
     return <AppShell active="profile">{screen}</AppShell>;
   }
-  return <AppShell active="home"><Home user={user} profile={profile} onLogout={logout} /></AppShell>;
+  return <AppShell active="home"><Home user={user} profile={profile} onLogout={logout} /><NotificationPrompt /></AppShell>;
 }

@@ -8,7 +8,7 @@ import { loadsArea, readPain } from "./adjust.js";
 import "./workouts.css";
 import "../musclelab/musclelab.css";
 
-const EQUIP = (p) => (p?.location === "home" && !(p?.equipment || []).some((e) => ["dumbbells", "barbell", "machines", "kettlebell"].includes(e)))
+export const EQUIP = (p) => (p?.location === "home" && !(p?.equipment || []).some((e) => ["dumbbells", "barbell", "machines", "kettlebell"].includes(e)))
   ? "none" : (p?.equipment || []).some((e) => ["barbell", "machines"].includes(e)) ? "full_gym" : "dumbbells";
 
 export function Header({ onBack, right }) {
