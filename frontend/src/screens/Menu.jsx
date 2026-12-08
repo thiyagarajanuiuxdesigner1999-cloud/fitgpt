@@ -9,6 +9,7 @@ const ITEMS = [
   { icon: "plan", label: "My Plan", to: "/plan" },
   { icon: "food", label: "Nutrition", to: "/nutrition" },
   { icon: "coach", label: "AI Coach", to: "/coach" },
+  { icon: "plan", label: "Muscle Lab", to: "/muscle-lab" },
   { icon: "progress", label: "Progress", to: "/progress" },
   { icon: "settings", label: "Settings", to: "/settings" },
 ];

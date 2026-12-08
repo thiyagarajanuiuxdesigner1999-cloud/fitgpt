@@ -14,6 +14,9 @@ import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
 import { ExerciseScreen, PlanScreen, SessionScreen, WorkoutRunner } from "./workouts/Workouts.jsx";
 import { CameraScreen, CustomFoodScreen, FoodSearchScreen, MealDraftScreen, MealSavedScreen, NutritionScreen, PlannedMealScreen, PortionScreen, TargetsScreen, WaterScreen } from "./nutrition/Nutrition.jsx";
+import { PainScreen, PlanChangeScreen, getQuick } from "./workouts/Adjust.jsx";
+import { MuscleLabScreen, MuscleScreen } from "./musclelab/MuscleLab.jsx";
+import { quickSession } from "./musclelab/data.js";
 import { CalendarScreen, EditPlanScreen, HistoryScreen, LibraryScreen, PastWorkoutScreen, WorkoutSettingsScreen } from "./workouts/Manage.jsx";
 import { AchievementsScreen, MeasurementsScreen, PhotosScreen, ProgressScreen, StrengthScreen, WeightScreen } from "./progress/Progress.jsx";
 import { ChangePasswordScreen, EditGoalScreen, EditProfileScreen, PrivacyScreen, ProfileScreen } from "./progress/Profile.jsx";
@@ -116,7 +119,11 @@ export default function App() {
     const parts = path.split("/"); // /plan, /plan/day/N, /plan/day/N/go, /plan/ex/D/E
     const qp = new URLSearchParams(query);
     const swap = qp.get("swap");
-    const screen = parts[2] === "day" && parts[4] === "go" ? <WorkoutRunner dayIndex={Number(parts[3])} profile={profile} />
+    const dayQ = qp.get("day") == null ? null : Number(qp.get("day"));
+    const screen = parts[2] === "quick" && parts[3] === "go" ? <WorkoutRunner dayIndex={`quick:${getQuick()?.focus || ""}`} quick={getQuick()} profile={profile} />
+      : parts[2] === "pain" ? <PainScreen dayIndex={dayQ} />
+      : parts[2] === "change" ? <PlanChangeScreen reason={qp.get("reason")} dayIndex={dayQ} />
+      : parts[2] === "day" && parts[4] === "go" ? <WorkoutRunner dayIndex={Number(parts[3])} profile={profile} />
       : parts[2] === "day" ? <SessionScreen dayIndex={Number(parts[3])} profile={profile} />
         : parts[2] === "ex" ? <ExerciseScreen dayIndex={Number(parts[3])} exIndex={Number(parts[4])} />
           : parts[2] === "calendar" ? <CalendarScreen />
@@ -126,7 +133,7 @@ export default function App() {
                   : parts[2] === "history" && parts[3] ? <PastWorkoutScreen key={parts[3]} id={Number(parts[3])} profile={profile} />
                     : parts[2] === "history" ? <HistoryScreen />
                       : <PlanScreen key={query} profile={profile} rebuild={qp.get("rebuild") === "1"} />;
-    return <AppShell active="plan" hideNav={parts[4] === "go"}>{screen}</AppShell>;
+    return <AppShell active="plan" hideNav={parts[4] === "go" || (parts[2] === "quick" && parts[3] === "go")}>{screen}</AppShell>;
   }
   if (section === "nutrition") {
     const parts = path.split("/");
@@ -146,6 +153,11 @@ export default function App() {
   }
   if (section === "settings") {
     return <AppShell active="profile"><Settings onLogout={logout} /></AppShell>;
+  }
+  if (section === "muscle-lab") {
+    const [, , k, go] = path.split("/");
+    if (k && go === "go") return <AppShell active="coach" hideNav><WorkoutRunner key={k} dayIndex={`muscle:${k}`} quick={quickSession(k)} profile={profile} /></AppShell>;
+    return <AppShell active="coach">{k ? <MuscleScreen key={k} muscle={k} /> : <MuscleLabScreen />}</AppShell>;
   }
   if (section === "progress") {
     const sub = path.split("/")[2];

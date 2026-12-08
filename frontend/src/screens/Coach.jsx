@@ -47,6 +47,9 @@ export function CoachHome() {
             <span><strong>{p.title}</strong><small>{p.sub}</small></span><i>›</i>
           </button>
         ))}
+        <button className="coach__row" onClick={() => navigate("/muscle-lab")}>
+          <span><strong>Muscle Lab</strong><small>Explore muscles, key exercises and quick workouts</small></span><i>›</i>
+        </button>
         <button className="coach__row coach__row--ghost" onClick={() => navigate("/coach/chat")}>
           <span><strong>Continue last chat</strong><small>Your saved conversation</small></span><i>›</i>
         </button>

@@ -32,7 +32,7 @@ export function ProfileScreen({ user, profile }) {
     ["Notifications", "Today's updates and reminders", "/notifications"],
     ["Settings", "Units, workout settings, log out", "/settings"],
     ["Privacy and data", "Policy, terms, delete account", "/profile/privacy"],
-    ["Report pain or injury", "Get safer swaps from your AI coach", "/coach/chat?q=" + encodeURIComponent("I have pain or an injury. Which exercises should I avoid or swap?")],
+    ["Report pain or injury", "Pause exercises that load it and get safer swaps", "/plan/pain"],
   ];
   return (
     <main className="fg-screen wk pg">

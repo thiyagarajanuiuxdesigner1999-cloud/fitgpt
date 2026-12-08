@@ -4,7 +4,9 @@ import { createPlan, getPlans, saveWorkout } from "../api.js";
 import { goBack, navigate } from "../ui/router.js";
 import { GOAL_PLAN, LEVEL, benchVideo, dayImage, exerciseInfo, kcal, planHero, repTarget } from "./data.js";
 import { beep, buzz, loadSettings, scheduleOf } from "./settings.js";
+import { loadsArea, readPain } from "./adjust.js";
 import "./workouts.css";
+import "../musclelab/musclelab.css";
 
 const EQUIP = (p) => (p?.location === "home" && !(p?.equipment || []).some((e) => ["dumbbells", "barbell", "machines", "kettlebell"].includes(e)))
   ? "none" : (p?.equipment || []).some((e) => ["barbell", "machines"].includes(e)) ? "full_gym" : "dumbbells";
@@ -110,6 +112,8 @@ export function PlanScreen({ profile, rebuild = false }) {
 export function SessionScreen({ dayIndex, profile }) {
   const [{ loading, plan }] = usePlan();
   const day = plan?.plan?.days?.[dayIndex];
+  const pain = readPain();
+  const paused = pain && day ? day.exercises.filter((e) => loadsArea(e.name, pain.area)).length : 0;
   if (loading) return <main className="fg-screen wk"><Header onBack={() => goBack("/plan")} /><p className="fg-sub">Loading…</p></main>;
   if (!day) return <main className="fg-screen wk"><Header onBack={() => navigate("/plan")} /><p className="fg-sub">This workout isn't in your current plan.</p></main>;
   return (
@@ -120,12 +124,16 @@ export function SessionScreen({ dayIndex, profile }) {
       <p className="wk__sub">{day.exercises.length} Exercises · ~{plan.plan.minutes || profile?.session_minutes || 45} min · {LEVEL[profile?.experience] || "Moderate"}</p>
       <div className="wk__progress"><span className="wk__ring" style={{ "--p": 0 }}><b>0%</b></span>
         <div><strong>Workout Progress</strong><small>0 / {day.exercises.length} Exercises</small></div></div>
+      {pain && paused > 0 && (
+        <div className="pa__flag"><span>⚠ {pain.area} pain: {paused} exercise{paused > 1 ? "s" : ""} here load{paused > 1 ? "" : "s"} it.</span>
+          <button className="wk__link" onClick={() => navigate(`/plan/change?reason=pain&day=${dayIndex}`)}>Adjust</button></div>
+      )}
       <div className="wk__exlist">
         {day.exercises.map((ex, i) => (
           <button key={i} className="wk__ex" onClick={() => navigate(`/plan/ex/${dayIndex}/${i}`)}>
             <img src={exerciseInfo(ex.name).img} alt="" />
             <span className="wk__extext">
-              <strong>{ex.name}</strong><small>{ex.sets} Sets • {ex.reps} Reps</small>
+              <strong>{ex.name}</strong><small>{ex.sets} Sets • {ex.reps} Reps{pain && loadsArea(ex.name, pain.area) ? <em className="pa__paused"> · paused ({pain.area.toLowerCase()})</em> : null}</small>
               <span className="wk__sets">{Array.from({ length: ex.sets }, (_, s) => <span key={s}><i />Set {s + 1}</span>)}</span>
             </span>
             <span className="wk__go wk__go--plain">›</span>
@@ -133,6 +141,10 @@ export function SessionScreen({ dayIndex, profile }) {
         ))}
       </div>
       <button className="fg-btn fg-btn--primary wk__start" onClick={() => navigate(`/plan/day/${dayIndex}/go`)}>▶  Start Workout</button>
+      <div className="pa__links">
+        <button className="wk__link" onClick={() => navigate(`/plan/change?reason=tired&day=${dayIndex}`)}>Feeling tired?</button>
+        <button className="wk__link" onClick={() => navigate(`/plan/pain?day=${dayIndex}`)}>Report pain</button>
+      </div>
     </main>
   );
 }
@@ -174,9 +186,10 @@ const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 
 const KEY = "fitgpt-active-workout";
 
 // 24 Active workout · 25 Rest timer · 26 Summary · 27 Achievement
-export function WorkoutRunner({ dayIndex, profile }) {
+export function WorkoutRunner({ dayIndex, profile, quick = null }) {
   const [{ loading, plan }] = usePlan();
-  const day = plan?.plan?.days?.[dayIndex];
+  // `quick` is a one-off session (Muscle Lab, adjusted plan) that isn't one of the plan's days
+  const day = quick || plan?.plan?.days?.[dayIndex];
   const [state, setState] = useState(() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s?.dayIndex === dayIndex ? s : null; } catch { return null; } });
   const [rest, setRest] = useState(null); // seconds left
   const [paused, setPaused] = useState(false);
@@ -215,7 +228,7 @@ export function WorkoutRunner({ dayIndex, profile }) {
     return () => { document.removeEventListener("visibilitychange", grab); lock?.release().catch(() => {}); };
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (loading || !state) return <main className="fg-screen wk"><Header onBack={() => goBack("/plan")} /><p className="fg-sub">{loading ? "Loading…" : "This workout isn't in your current plan."}</p></main>;
+  if ((loading && !quick) || !state) return <main className="fg-screen wk"><Header onBack={() => goBack("/plan")} /><p className="fg-sub">{loading || day ? "Loading…" : "This workout isn't in your current plan."}</p></main>;
 
   const ex = state.exercises[state.current];
   const doneCount = state.exercises.filter((e) => e.sets.every((s) => s.done)).length;

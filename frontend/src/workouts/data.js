@@ -20,7 +20,10 @@ import mBack from "../assets/opt/w/m-back.webp";
 export { benchVideo, planHero };
 
 // Exercise name keywords → photo, primary muscles and a short how-to.
+// Most specific first: "Back Squat" is a leg move and "Hanging Leg Raise" a core move.
 const RULES = [
+  { k: ["plank", "crunch", "core", "woodchop", "superman", "bear", "dead bug", "leg raise", "knee raise", "twist", "back extension"], img: back, muscles: ["Core"], how: "Brace as if bracing for a punch, keep the hips level and breathe behind the brace." },
+  { k: ["squat", "lunge", "leg press", "step-up", "wall sit", "glute", "calf", "leg curl", "leg extension", "leg", "romanian", "rdl", "hamstring"], img: squat, muscles: ["Quads", "Glutes", "Hamstrings"], how: "Knees track over the toes, chest up, and push the floor away through the whole foot." },
   { k: ["bench", "chest press", "push-up", "pushup"], img: bench, muscles: ["Chest", "Shoulders", "Triceps"],
     how: "Lower the weight to mid-chest with elbows about 45°, then press up powerfully while keeping your shoulder blades squeezed." },
   { k: ["incline"], img: incline, muscles: ["Chest", "Shoulders"], how: "On a 30–45° bench, lower to the upper chest and press up and slightly in. Keep your feet planted." },
@@ -32,9 +35,7 @@ const RULES = [
   { k: ["pull-up", "pullup", "chin", "pulldown", "lat "], img: pullup, muscles: ["Back", "Biceps"], how: "Pull your elbows down to your ribs and lead with your chest. Lower fully under control." },
   { k: ["row", "deadlift", "back"], img: back, muscles: ["Back", "Hamstrings"], how: "Keep a neutral spine and brace hard. Drive with the hips (deadlift) or pull to the lower ribs (rows)." },
   { k: ["curl", "bicep"], img: pullup, muscles: ["Biceps"], how: "Elbows stay by your sides. Curl up, squeeze, and lower slowly for 2–3 seconds." },
-  { k: ["squat", "lunge", "leg press", "step-up", "wall sit", "glute", "calf", "leg"], img: squat, muscles: ["Quads", "Glutes", "Hamstrings"], how: "Knees track over the toes, chest up, and push the floor away through the whole foot." },
   { k: ["run", "bike", "row machine", "burpee", "jump", "climber", "cardio", "skipping", "swing"], img: cardio, muscles: ["Full body"], how: "Keep a steady pace you can control and breathe rhythmically. Stop if you feel dizzy or pain." },
-  { k: ["plank", "crunch", "core", "woodchop", "superman", "bear"], img: back, muscles: ["Core"], how: "Brace as if bracing for a punch, keep the hips level and breathe behind the brace." },
 ];
 const MUSCLE_IMG = { Chest: mChest, Shoulders: mShoulders, Triceps: mTriceps, Back: mBack };
 
