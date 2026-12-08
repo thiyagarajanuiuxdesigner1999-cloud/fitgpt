@@ -1,4 +1,6 @@
+import hmac
 import logging
+from datetime import date, timedelta
 import os
 import pathlib
 from contextlib import asynccontextmanager
@@ -15,7 +17,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from sqlalchemy import delete, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from . import llm  # noqa: E402
+from . import entitlements, llm  # noqa: E402
 from .auth import create_access_token, current_user  # noqa: E402
 from .database import Base, SessionLocal, engine, get_db  # noqa: E402
 from .fitness import compute_metrics  # noqa: E402
@@ -140,6 +142,7 @@ async def chat(req: ChatRequest, user: User = Depends(current_user), db: Session
     if req.messages[-1].role != "user":
         raise HTTPException(status_code=400, detail="Last message must be from the user")
     ai_limiter.check(f"user:{user.id}")
+    entitlements.consume(db, user.id, "chat")
     db.add(Message(user_id=user.id, role="user", content=req.messages[-1].content))
     db.commit()
 
@@ -186,6 +189,7 @@ def clear_history(user: User = Depends(current_user), db: Session = Depends(get_
 @app.post("/api/plan", response_model=SavedPlan, status_code=status.HTTP_201_CREATED)
 async def create_plan(req: PlanRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
     ai_limiter.check(f"user:{user.id}")
+    entitlements.consume(db, user.id, "plan")
     try:
         plan = await llm.generate_plan(req)
     except Exception as exc:
@@ -221,7 +225,10 @@ def weight_out(w: WeightEntry) -> WeightOut:
 
 @app.get("/api/progress", response_model=List[WeightOut])
 def list_weights(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    rows = db.scalars(select(WeightEntry).where(WeightEntry.user_id == user.id).order_by(WeightEntry.day)).all()
+    query = select(WeightEntry).where(WeightEntry.user_id == user.id)
+    if not entitlements.is_pro(db, user.id):  # free plan: last 30 days of history
+        query = query.where(WeightEntry.day >= date.today() - timedelta(days=entitlements.FREE_HISTORY_DAYS))
+    rows = db.scalars(query.order_by(WeightEntry.day)).all()
     return [weight_out(w) for w in rows]
 
 
@@ -246,6 +253,35 @@ def delete_weight(entry_id: int, user: User = Depends(current_user), db: Session
     db.delete(row)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- FitGPT Pro ----------
+
+@app.get("/api/billing/status")
+def billing_status(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    pro = entitlements.is_pro(db, user.id)
+    sub = user.subscription
+    return {
+        "plan": "pro" if pro else "free",
+        "status": sub.status if sub else "none",
+        "product_id": sub.product_id if sub else None,
+        "expires_at": sub.expires_at.isoformat() if sub and sub.expires_at else None,
+        "usage": None if pro else entitlements.usage(db, user.id),
+        "limits": {k: {"limit": v.limit, "period": v.period} for k, v in entitlements.LIMITS.items()},
+    }
+
+
+@app.post("/api/billing/revenuecat-webhook")
+async def revenuecat_webhook(request: Request, db: Session = Depends(get_db)):
+    """RevenueCat calls this after Google Play / App Store purchases, renewals and expirations."""
+    secret = os.getenv("REVENUECAT_WEBHOOK_SECRET", "")
+    given = request.headers.get("authorization", "")
+    if not secret or not hmac.compare_digest(given, f"Bearer {secret}"):
+        raise HTTPException(status_code=401, detail="Invalid webhook authorization")
+    payload = await request.json()
+    result = entitlements.apply_store_event(db, payload.get("event", {}))
+    log.info("RevenueCat webhook: %s", result)
+    return {"ok": True, "result": result}
 
 
 # ---------- Frontend (production build) ----------

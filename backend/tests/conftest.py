@@ -7,6 +7,8 @@ os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ["OPENAI_API_KEY"] = ""
 os.environ["JWT_SECRET"] = "test-secret"
 os.environ["AUTH_RATE_PER_MIN"] = "1000"
+os.environ["AI_RATE_PER_MIN"] = "1000"
+os.environ["REVENUECAT_WEBHOOK_SECRET"] = "rc-test-secret"
 os.environ["STATIC_DIR"] = str(pathlib.Path(__file__).parent / "no-static")
 
 import pytest  # noqa: E402

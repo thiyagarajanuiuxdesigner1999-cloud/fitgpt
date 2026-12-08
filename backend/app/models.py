@@ -24,6 +24,8 @@ class User(Base):
     messages: Mapped[list["Message"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     plans: Mapped[list["Plan"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     weights: Mapped[list["WeightEntry"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    subscription: Mapped[Optional["Subscription"]] = relationship(cascade="all, delete-orphan", single_parent=True)
+    usage: Mapped[list["UsageCounter"]] = relationship(cascade="all, delete-orphan")
 
 
 class Message(Base):
@@ -60,3 +62,28 @@ class WeightEntry(Base):
     weight_kg: Mapped[float] = mapped_column(Float)
 
     user: Mapped[User] = relationship(back_populates="weights")
+
+
+class Subscription(Base):
+    """FitGPT Pro status, kept in sync by the store webhook (RevenueCat)."""
+    __tablename__ = "subscriptions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    status: Mapped[str] = mapped_column(String(32), default="none")
+    product_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    store: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class UsageCounter(Base):
+    """How many times a free user used a limited feature in the current day/week."""
+    __tablename__ = "usage_counters"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "period_start", name="uq_usage_user_kind_period"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(32))
+    period_start: Mapped[date] = mapped_column(Date)
+    count: Mapped[int] = mapped_column(default=0)
