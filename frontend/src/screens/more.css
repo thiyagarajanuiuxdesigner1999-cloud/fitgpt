@@ -39,3 +39,10 @@
 .mo__cta { position: sticky; bottom: 12px; margin-top: auto; }
 .mo > .mo__cta { margin-top: 24px; }
 .mo section:last-of-type + .mo__cta, .mo .mo__empty + .mo__cta { margin-top: auto; }
+.mo__lead--tight { margin-top: 4px; font-size: 13px; }
+.fg-screen .mo__rem { min-height: 76px; cursor: default; }
+.fg-screen .mo__toggle { min-height: 36px; }
+.mo__toggle { padding: 0 6px; background: none; border: 0; cursor: pointer; font: 600 14px var(--fg-font); color: rgba(255, 255, 255, 0.55); }
+.mo__toggle.on { color: var(--fg-orange); }
+.mo__time { align-self: flex-start; margin-top: 2px; padding: 0; color: rgba(255, 255, 255, 0.75); font: 400 13px var(--fg-font); color-scheme: dark; outline: 0; }
+.mo > .mo__list + .mo__cta, .mo > .mo__empty + .mo__cta { margin-top: auto; }

@@ -204,3 +204,54 @@ export function CoachHistory() {
     </main>
   );
 }
+
+// 57 Notification settings (reminders kept on this device)
+const REMINDERS = [
+  ["workouts", "Workout reminder", (r) => fmtTime(r.workoutTime)],
+  ["meals", "Meal logging", () => "1:00 PM and 8:30 PM"],
+  ["water", "Water reminder", () => "Every 2 hours"],
+  ["weekly", "Weekly report", () => "Sunday evening"],
+  ["quiet", "Quiet hours", () => "10 PM – 6 AM"],
+];
+const REM_DEFAULT = { workouts: true, meals: true, water: false, weekly: true, quiet: true, workoutTime: "07:00" };
+function fmtTime(t = "07:00") {
+  const [h, m] = t.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+export function ReminderSettingsScreen() {
+  const [r, setR] = useState(() => ({ ...REM_DEFAULT, ...read("fitgpt-reminders", {}) }));
+  const [note, setNote] = useState("");
+  const flip = (k) => { setR({ ...r, [k]: !r[k] }); setNote(""); };
+  async function save() {
+    write("fitgpt-reminders", r);
+    let msg = "Saved.";
+    if (["workouts", "meals", "water", "weekly"].some((k) => r[k]) && "Notification" in window) {
+      try {
+        const p = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+        if (p === "denied") msg = "Saved. Notifications are blocked in your browser settings, so reminders can't show yet.";
+      } catch { /* unsupported */ }
+    }
+    setNote(msg);
+  }
+  return (
+    <main className="fg-screen wk mo">
+      <Header onBack={() => goBack("/settings")} />
+      <h1 className="fg-h1">Notifications</h1>
+      <p className="mo__lead mo__lead--tight">Choose your reminders</p>
+      <div className="mo__list">
+        {REMINDERS.map(([k, title, sub]) => (
+          <div key={k} className="mo__row mo__rem">
+            <span><strong>{title}</strong>
+              {k === "workouts" && r.workouts
+                ? <input className="mo__time" type="time" value={r.workoutTime} onChange={(e) => setR({ ...r, workoutTime: e.target.value || "07:00" })} aria-label="Workout reminder time" />
+                : <small>{sub(r)}</small>}
+            </span>
+            <button role="switch" aria-checked={r[k]} aria-label={title} className={`mo__toggle${r[k] ? " on" : ""}`} onClick={() => flip(k)}>{r[k] ? "On" : "Off"}</button>
+          </div>
+        ))}
+      </div>
+      {note && <p className="mo__empty" role="status">{note}</p>}
+      <button className="fg-btn fg-btn--primary mo__cta" onClick={save}>Save</button>
+    </main>
+  );
+}

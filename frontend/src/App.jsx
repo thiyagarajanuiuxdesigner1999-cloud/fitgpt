@@ -12,7 +12,7 @@ import Home from "./screens/Home.jsx";
 import { AssessComposition, AssessFitness, AssessIntro, AssessMeasure, AssessResults, BuildingPlan, NotificationPrompt } from "./assess/Assess.jsx";
 import { CoachChat, CoachHome } from "./screens/Coach.jsx";
 import { ProScreen, SubscriptionScreen, WelcomeProScreen } from "./pro/Pro.jsx";
-import { CoachHistory, DevicesScreen, HelpScreen, LanguageScreen, UnitsScreen } from "./screens/More.jsx";
+import { CoachHistory, DevicesScreen, HelpScreen, LanguageScreen, ReminderSettingsScreen, UnitsScreen } from "./screens/More.jsx";
 import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
 import { ExerciseScreen, PlanScreen, SessionScreen, WorkoutRunner } from "./workouts/Workouts.jsx";
@@ -174,7 +174,7 @@ export default function App() {
   if (section === "settings") {
     const sub = path.split("/")[2];
     const screen = sub === "units" ? <UnitsScreen /> : sub === "language" ? <LanguageScreen />
-      : sub === "devices" ? <DevicesScreen /> : sub === "help" ? <HelpScreen /> : <Settings onLogout={logout} />;
+      : sub === "devices" ? <DevicesScreen /> : sub === "help" ? <HelpScreen /> : sub === "notifications" ? <ReminderSettingsScreen /> : <Settings onLogout={logout} />;
     return <AppShell active="profile">{screen}</AppShell>;
   }
   if (section === "muscle-lab") {

@@ -41,7 +41,7 @@ export default function Settings({ onLogout }) {
         <button className="settings__row" onClick={() => navigate("/settings/language")}><span><strong>Language</strong><small>{currentLanguage()}</small></span><i>›</i></button>
         <button className="settings__row" onClick={() => navigate("/settings/devices")}><span><strong>Connected devices</strong><small>Apple Health, Health Connect, Garmin</small></span><i>›</i></button>
         <button className="settings__row" onClick={() => navigate("/profile/privacy")}><span><strong>Privacy and data</strong><small>Policy, terms, delete account</small></span><i>›</i></button>
-        <button className="settings__row" onClick={() => navigate("/notifications")}><span><strong>Notifications</strong><small>Today's updates</small></span><i>›</i></button>
+        <button className="settings__row" onClick={() => navigate("/settings/notifications")}><span><strong>Notifications</strong><small>Workout, meal and water reminders</small></span><i>›</i></button>
         <button className="settings__row" onClick={() => navigate("/settings/help")}><span><strong>Help and support</strong><small>Questions and contact</small></span><i>›</i></button>
       </div>
       <button className="fg-btn fg-btn--danger settings__logout" onClick={() => setConfirm(true)}>Log out</button>
