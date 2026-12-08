@@ -78,3 +78,7 @@ export const deleteAccount = (password) => request("/api/auth/delete-account", {
 
 // FitGPT Pro
 export const getBillingStatus = () => json("/api/billing/status");
+
+// Workout logging
+export const saveWorkout = (w) => json("/api/workouts", { method: "POST", body: w });
+export const getWorkouts = () => json("/api/workouts?limit=50");

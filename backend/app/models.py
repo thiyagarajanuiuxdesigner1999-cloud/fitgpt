@@ -26,6 +26,7 @@ class User(Base):
     weights: Mapped[list["WeightEntry"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     subscription: Mapped[Optional["Subscription"]] = relationship(cascade="all, delete-orphan", single_parent=True)
     usage: Mapped[list["UsageCounter"]] = relationship(cascade="all, delete-orphan")
+    workouts: Mapped[list["WorkoutLog"]] = relationship(cascade="all, delete-orphan")
 
 
 class Message(Base):
@@ -87,3 +88,16 @@ class UsageCounter(Base):
     kind: Mapped[str] = mapped_column(String(32))
     period_start: Mapped[date] = mapped_column(Date)
     count: Mapped[int] = mapped_column(default=0)
+
+
+class WorkoutLog(Base):
+    """A completed (or partly completed) workout session."""
+    __tablename__ = "workout_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    duration_s: Mapped[int] = mapped_column(default=0)
+    feeling: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    data_json: Mapped[str] = mapped_column(Text)  # exercises with their sets

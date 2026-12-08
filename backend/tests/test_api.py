@@ -103,3 +103,17 @@ def test_profile_with_setup_preferences(client):
     m = client.post("/api/metrics", json=prof).json()
     assert m["target_calories"] > m["tdee"]  # strength goal = small surplus
     assert client.put("/api/profile", json={**prof, "equipment": ["laser"]}, headers=h).status_code == 422
+
+
+def test_workout_logging_bests_and_streak(client):
+    h = register(client, "lifter@example.com")
+    w = {"title": "Push Day", "started_at": "2026-12-08T07:00:00+05:30", "duration_s": 2700, "feeling": "right",
+         "exercises": [{"name": "Bench Press", "sets": [{"reps": 8, "weight_kg": 60}, {"reps": 8, "weight_kg": 62.5}, {"reps": 6, "weight_kg": 62.5, "done": False}]}]}
+    r = client.post("/api/workouts", json=w, headers=h)
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["workout"]["sets_done"] == 2 and body["workout"]["volume_kg"] == 980.0
+    assert [b["weight_kg"] for b in body["new_bests"]] == [62.5]
+    again = client.post("/api/workouts", json=w, headers=h).json()
+    assert again["new_bests"] == []  # same weight is not a new best
+    assert len(client.get("/api/workouts", headers=h).json()) == 2

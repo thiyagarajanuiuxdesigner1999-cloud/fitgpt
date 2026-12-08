@@ -1,6 +1,7 @@
+import json
 import hmac
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import os
 import pathlib
 from contextlib import asynccontextmanager
@@ -17,16 +18,16 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from sqlalchemy import delete, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from . import entitlements, llm  # noqa: E402
+from . import entitlements, llm, workouts  # noqa: E402
 from .auth import create_access_token, current_user  # noqa: E402
 from .database import Base, SessionLocal, engine, get_db  # noqa: E402
 from .fitness import compute_metrics  # noqa: E402
-from .models import Message, Plan, User, WeightEntry  # noqa: E402
+from .models import Message, Plan, User, WeightEntry, WorkoutLog  # noqa: E402
 from .passwords import hash_password, verify_password  # noqa: E402
 from .ratelimit import RateLimiter, client_ip  # noqa: E402
 from .schemas import (  # noqa: E402
     ChatRequest, LoginRequest, MessageOut, Metrics, PlanRequest, Profile,
-    DeleteAccountRequest, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutPlan,
+    DeleteAccountRequest, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutIn, WorkoutOut, WorkoutPlan, WorkoutSaved,
 )
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -253,6 +254,35 @@ def delete_weight(entry_id: int, user: User = Depends(current_user), db: Session
     db.delete(row)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------- Workout logging ----------
+
+def _workout_in(row: WorkoutLog) -> WorkoutIn:
+    return WorkoutIn(title=row.title, started_at=row.started_at, duration_s=row.duration_s, feeling=row.feeling,
+                     exercises=json.loads(row.data_json))
+
+
+@app.post("/api/workouts", response_model=WorkoutSaved, status_code=status.HTTP_201_CREATED)
+def save_workout(w: WorkoutIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(WorkoutLog).where(WorkoutLog.user_id == user.id)).all()
+    previous = [_workout_in(r) for r in rows]
+    row = WorkoutLog(user_id=user.id, title=w.title, started_at=w.started_at, duration_s=w.duration_s, feeling=w.feeling,
+                     data_json=json.dumps([e.model_dump() for e in w.exercises]))
+    db.add(row)
+    db.commit()
+    days = {r.started_at.date() for r in rows} | {w.started_at.date()}
+    return WorkoutSaved(workout=workouts.to_out(row.id, w), new_bests=workouts.new_bests(previous, w),
+                        streak_days=workouts.streak(days, date.today()))
+
+
+@app.get("/api/workouts", response_model=List[WorkoutOut])
+def list_workouts(limit: int = 50, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    q = select(WorkoutLog).where(WorkoutLog.user_id == user.id)
+    if not entitlements.is_pro(db, user.id):  # free plan: last 30 days of history
+        q = q.where(WorkoutLog.started_at >= datetime.now(timezone.utc) - timedelta(days=entitlements.FREE_HISTORY_DAYS))
+    rows = db.scalars(q.order_by(WorkoutLog.started_at.desc()).limit(min(max(limit, 1), 200))).all()
+    return [workouts.to_out(r.id, _workout_in(r)) for r in rows]
 
 
 # ---------- FitGPT Pro ----------

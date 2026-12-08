@@ -15,11 +15,11 @@ const TABS = [
 ];
 
 // Signed-in layout: page content + the floating bottom navigation from the Figma screens.
-export default function AppShell({ active, children }) {
+export default function AppShell({ active, children, hideNav = false }) {
   return (
-    <div className="shell">
+    <div className={`shell${hideNav ? " shell--focus" : ""}`}>
       <div className="shell__page">{children}</div>
-      <nav className="shell__nav" aria-label="Main">
+      {!hideNav && <nav className="shell__nav" aria-label="Main">
         {TABS.map((t) => (
           <button key={t.id} className={`shell__tab${active === t.id ? " on" : ""}`} onClick={() => navigate(t.path)}
             aria-current={active === t.id ? "page" : undefined}>
@@ -27,7 +27,7 @@ export default function AppShell({ active, children }) {
             <span>{t.label}</span>
           </button>
         ))}
-      </nav>
+      </nav>}
     </div>
   );
 }

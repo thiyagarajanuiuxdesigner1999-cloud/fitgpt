@@ -120,3 +120,40 @@ class WeightIn(BaseModel):
 
 class WeightOut(WeightIn):
     id: int
+
+
+class SetLog(BaseModel):
+    reps: int = Field(ge=0, le=200)
+    weight_kg: float = Field(default=0, ge=0, le=1000)
+    done: bool = True
+
+
+class ExerciseLog(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    sets: List[SetLog] = Field(max_length=20)
+
+
+class WorkoutIn(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    started_at: datetime
+    duration_s: int = Field(ge=0, le=6 * 3600)
+    feeling: Optional[Literal["easy", "right", "hard"]] = None
+    exercises: List[ExerciseLog] = Field(max_length=30)
+
+
+class WorkoutOut(WorkoutIn):
+    id: int
+    volume_kg: float
+    sets_done: int
+
+
+class PersonalBest(BaseModel):
+    exercise: str
+    weight_kg: float
+    reps: int
+
+
+class WorkoutSaved(BaseModel):
+    workout: WorkoutOut
+    new_bests: List[PersonalBest]
+    streak_days: int

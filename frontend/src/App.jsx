@@ -12,6 +12,7 @@ import Home from "./screens/Home.jsx";
 import { CoachChat, CoachHome } from "./screens/Coach.jsx";
 import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
+import { ExerciseScreen, PlanScreen, SessionScreen, WorkoutRunner } from "./workouts/Workouts.jsx";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
 import PlanGenerator from "./components/PlanGenerator.jsx";
@@ -122,13 +123,20 @@ export default function App() {
   if (section === "notifications") {
     return <AppShell active="home"><Notifications profile={profile} /></AppShell>;
   }
+  if (section === "plan") {
+    const parts = path.split("/"); // /plan, /plan/day/N, /plan/day/N/go, /plan/ex/D/E
+    const screen = parts[2] === "day" && parts[4] === "go" ? <WorkoutRunner dayIndex={Number(parts[3])} profile={profile} />
+      : parts[2] === "day" ? <SessionScreen dayIndex={Number(parts[3])} profile={profile} />
+        : parts[2] === "ex" ? <ExerciseScreen dayIndex={Number(parts[3])} exIndex={Number(parts[4])} />
+          : <PlanScreen profile={profile} />;
+    return <AppShell active="plan" hideNav={parts[4] === "go"}>{screen}</AppShell>;
+  }
   if (section === "settings") {
     return <AppShell active="profile"><Settings onLogout={logout} /></AppShell>;
   }
   return (
     <AppShell active={section}>
       <div className="app legacy">
-        {section === "plan" && (<><PlanGenerator profile={profile} /><h2 className="legacy__h">My plans</h2><MyPlans /></>)}
         {section === "progress" && (<>
           <Progress profile={profile} onLatestWeight={(w) => setProfile((p) => ({ ...p, weight_kg: w }))} />
           <Calculator profile={profile} />
