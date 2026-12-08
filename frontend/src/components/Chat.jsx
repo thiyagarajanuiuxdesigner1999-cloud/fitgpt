@@ -14,7 +14,9 @@ export default function Chat({ profile }) {
   const abortRef = useRef(null);
   const endRef = useRef(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   // Load saved conversation from the database
   useEffect(() => {
