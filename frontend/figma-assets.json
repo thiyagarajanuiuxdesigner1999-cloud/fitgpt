@@ -19,5 +19,19 @@
   "src/assets/fig/icon-apple-logo.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/d5298.svg",
   "src/assets/fig/icon-back.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/a9fbd.svg",
   "src/assets/fig/icon-lock.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/41cd5.svg",
-  "src/assets/fig/icon-eye-off.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/c58f0.svg"
+  "src/assets/fig/icon-eye-off.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/c58f0.svg",
+  "src/assets/fig/onboard-ai.png": "https://www.figma.com/api/mcp/asset/ac8e8c5a-1ca9-4291-ba99-d6df9a2ad9d3/e4c13.png",
+  "src/assets/fig/onboard-nutrition.png": "https://www.figma.com/api/mcp/asset/6e36f475-ed80-4e96-bdde-a69fafb0b916.png",
+  "src/assets/fig/onboard-anatomy.png": "https://www.figma.com/api/mcp/asset/542c856d-eb43-4f6d-ba08-3d13e479293d.png",
+  "src/assets/fig/goal-bg.png": "https://www.figma.com/api/mcp/asset/b991888a-c23b-48a6-9921-ec9990fe3bcc/945e4.png",
+  "src/assets/fig/goal-lose.png": "https://www.figma.com/api/mcp/asset/b991888a-c23b-48a6-9921-ec9990fe3bcc/51e8f.png",
+  "src/assets/fig/goal-muscle.png": "https://www.figma.com/api/mcp/asset/b991888a-c23b-48a6-9921-ec9990fe3bcc/116eb.png",
+  "src/assets/fig/goal-fitness.png": "https://www.figma.com/api/mcp/asset/b991888a-c23b-48a6-9921-ec9990fe3bcc/dfb99.png",
+  "src/assets/fig/goal-strength.png": "https://www.figma.com/api/mcp/asset/b991888a-c23b-48a6-9921-ec9990fe3bcc/6cffb.png",
+  "src/assets/fig/goal-health.png": "https://www.figma.com/api/mcp/asset/b991888a-c23b-48a6-9921-ec9990fe3bcc/8cc99.png",
+  "src/assets/fig/icon-check-circle.svg": "https://www.figma.com/api/mcp/asset/b991888a-c23b-48a6-9921-ec9990fe3bcc/d6966.svg",
+  "src/assets/fig/glow-top-right.svg": "https://www.figma.com/api/mcp/asset/381a83dd-a32a-4a17-9700-78c3c3bf6c86/9f7f5.svg",
+  "src/assets/fig/glow-bottom-left.svg": "https://www.figma.com/api/mcp/asset/381a83dd-a32a-4a17-9700-78c3c3bf6c86/1447d.svg",
+  "src/assets/fig/icon-chevron-down.svg": "https://www.figma.com/api/mcp/asset/381a83dd-a32a-4a17-9700-78c3c3bf6c86/dd48e.svg",
+  "src/assets/fig/bmi-marker.svg": "https://www.figma.com/api/mcp/asset/381a83dd-a32a-4a17-9700-78c3c3bf6c86/1c4c3.svg"
 }
