@@ -2,6 +2,8 @@
 
 Updated 8 Dec 2026. Read this first, then continue with "Next batch" below.
 
+**Not deployed yet:** everything after commit `7510444` (screens 57, 63–66, 69–72, 74–78, `/api/auth/export`, `/api/feedback`, chat language) is pushed and CI is green, but Render still runs `7510444`. Ask the owner, then Render → Manual Deploy → Deploy latest commit.
+
 ## Where things are
 - **Live app:** https://fitgpt-acxu.onrender.com (Render service `srv-dcbpjvs9v7es73c5h140`, free plan; deploy from the Render dashboard → Manual Deploy → Deploy latest commit).
 - **Code:** this repo (`thiyagarajanuiuxdesigner1999-cloud/fitgpt`), branch `main`. FastAPI backend in `backend/`, React + Vite frontend in `frontend/` (Capacitor for Android/iOS later).
