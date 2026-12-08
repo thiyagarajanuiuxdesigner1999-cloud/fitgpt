@@ -20,7 +20,7 @@
 
 html, body { background: var(--fg-black); }
 
-.fg-screen {
+.fg-screen { box-sizing: border-box;
   position: relative; min-height: 100dvh; max-width: 430px; margin: 0 auto; overflow: hidden;
   background: var(--fg-black); color: var(--fg-text); font-family: var(--fg-font);
   display: flex; flex-direction: column;

@@ -9,6 +9,7 @@ import { BodyScreen, DEFAULT_DRAFT, GoalScreen, TrainingScreen } from "./screens
 import { navigate, useRoute } from "./ui/router.js";
 import AppShell from "./ui/AppShell.jsx";
 import Home from "./screens/Home.jsx";
+import { CoachChat, CoachHome } from "./screens/Coach.jsx";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
 import PlanGenerator from "./components/PlanGenerator.jsx";
@@ -102,7 +103,16 @@ export default function App() {
 
   // Signed in: new FITGPT shell. Home is the new 18 design; the other tabs reuse the
   // existing working screens until their Figma versions (21+, 38+, 50+, 55+) are built.
-  const section = route.split("/")[1] || "home";
+  const [path, query = ""] = route.split("?");
+  const section = path.split("/")[1] || "home";
+  if (section === "coach") {
+    const q = new URLSearchParams(query).get("q") || "";
+    return (
+      <AppShell active="coach">
+        {path === "/coach/chat" ? <CoachChat profile={profile} initial={q} /> : <CoachHome />}
+      </AppShell>
+    );
+  }
   if (section === "home" || route === "/") {
     return <AppShell active="home"><Home user={user} profile={profile} /></AppShell>;
   }
@@ -110,7 +120,6 @@ export default function App() {
     <AppShell active={section}>
       <div className="app legacy">
         {section === "plan" && (<><PlanGenerator profile={profile} /><h2 className="legacy__h">My plans</h2><MyPlans /></>)}
-        {section === "coach" && <Chat profile={profile} />}
         {section === "progress" && (<>
           <Progress profile={profile} onLatestWeight={(w) => setProfile((p) => ({ ...p, weight_kg: w }))} />
           <Calculator profile={profile} />
