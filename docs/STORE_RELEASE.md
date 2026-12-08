@@ -146,3 +146,24 @@ Keywords (App Store, ≤100 chars): `fitness,workout,ai coach,gym,calorie,protei
 2. Render redeploys the backend (use *Manual Deploy → Deploy latest commit* if auto-deploy is off).
 3. Upload the new `.aab` in Play Console; for iOS bump *Build* in Xcode, archive and upload.
 4. Backend changes must stay backward compatible – older app versions keep calling the same API.
+
+---
+
+## 5. FitGPT Pro (subscriptions)
+
+**Free plan limits** (change with env vars on Render, no code change): `FREE_CHAT_LIMIT=5` per day, `FREE_PLAN_LIMIT=1` per week, `FREE_MEAL_SCAN_LIMIT=2` per day, `FREE_HISTORY_DAYS=30`. Days reset at midnight in `APP_TZ` (default Asia/Kolkata).
+
+**Products** (create the same IDs in both stores):
+| Product ID | Type | Price (suggested) | Trial |
+|---|---|---|---|
+| `fitgpt_pro_yearly` | Auto-renewing subscription, 1 year | ₹1,999 | 7 days |
+| `fitgpt_pro_monthly` | Auto-renewing subscription, 1 month | ₹299 | – |
+
+**Setup**
+1. Google Play Console → *Monetize → Subscriptions* → create both products (needs a payments profile linked to your bank account).
+2. App Store Connect → *Subscriptions* → one group "FitGPT Pro" with both products; sign the Paid Apps agreement and add bank/tax details.
+3. Create a free **RevenueCat** project (handles receipts from both stores): add the Android app (upload a Google service-account JSON) and the iOS app (App Store Connect API key), an entitlement `pro` with both products, and an offering `default`.
+4. RevenueCat → *Integrations → Webhooks*: URL `https://<your-backend>/api/billing/revenuecat-webhook`, Authorization header `Bearer <long random secret>`. Put the same secret in Render as `REVENUECAT_WEBHOOK_SECRET`.
+5. In the app, the RevenueCat SDK logs users in with their FitGPT user ID (`Purchases.logIn(userId)`), so purchases map to accounts and "Restore purchases" works on new devices.
+
+**Store rules the paywall already follows:** price, billing period and trial length shown before purchase; auto-renew and cancellation terms; links to Terms and Privacy; a Restore purchases button; no misleading "free" claims. Free users always keep core tracking, so the app is still useful without paying.
