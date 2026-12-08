@@ -5,7 +5,9 @@ from pydantic import BaseModel, Field
 
 Sex = Literal["male", "female"]
 Activity = Literal["sedentary", "light", "moderate", "active", "very_active"]
-Goal = Literal["lose", "maintain", "gain"]
+Goal = Literal["lose", "maintain", "gain", "fitness", "strength", "health"]
+# 11 Fitness goal screen: lose = Lose Fat, gain = Build Muscle, fitness = Improve Fitness,
+# strength = Gain Strength, health = General Health ("maintain" kept for older clients)
 
 
 class Profile(BaseModel):
@@ -15,6 +17,12 @@ class Profile(BaseModel):
     weight_kg: float = Field(ge=30, le=300)
     activity: Activity = "moderate"
     goal: Goal = "maintain"
+    # 13 Workout preferences (optional so older profiles stay valid)
+    location: Optional[Literal["gym", "home", "both"]] = None
+    days_per_week: Optional[int] = Field(default=None, ge=1, le=7)
+    session_minutes: Optional[int] = Field(default=None, ge=10, le=180)
+    experience: Optional[Literal["beginner", "intermediate", "advanced"]] = None
+    equipment: List[Literal["dumbbells", "barbell", "machines", "bands", "bodyweight", "kettlebell"]] = Field(default_factory=list, max_length=6)
 
 
 class Metrics(BaseModel):

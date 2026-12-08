@@ -8,7 +8,7 @@ ACTIVITY_FACTORS = {
     "very_active": 1.9,
 }
 
-GOAL_ADJUSTMENT = {"lose": -500, "maintain": 0, "gain": 300}
+GOAL_ADJUSTMENT = {"lose": -500, "maintain": 0, "gain": 300, "fitness": 0, "strength": 200, "health": 0}
 MIN_CALORIES = {"male": 1500, "female": 1200}
 
 

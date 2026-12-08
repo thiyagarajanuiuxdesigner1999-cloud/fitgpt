@@ -37,7 +37,7 @@ export default function Intro() {
           ))}
         </ul>
         <div className="intro__dots" aria-hidden="true"><i className="on" /><i /><i /><i /></div>
-        <button className="fg-btn fg-btn--primary intro__cta" onClick={() => navigate("/signup")}>
+        <button className="fg-btn fg-btn--primary intro__cta" onClick={() => navigate("/welcome/1")}>
           GET STARTED <img src={arrow} alt="" />
         </button>
         <p className="intro__signin">

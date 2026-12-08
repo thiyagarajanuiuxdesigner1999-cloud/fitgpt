@@ -29,6 +29,9 @@ export default function ProfileForm({ profile, onChange }) {
             <option value="lose">Lose fat</option>
             <option value="maintain">Maintain</option>
             <option value="gain">Build muscle</option>
+            <option value="fitness">Improve fitness</option>
+            <option value="strength">Gain strength</option>
+            <option value="health">General health</option>
           </select>
         </label>
       </div>

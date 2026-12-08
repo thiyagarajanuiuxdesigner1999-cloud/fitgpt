@@ -86,3 +86,4 @@ html, body { background: var(--fg-black); }
 .fg-screen .fg-btn { min-height: 54px; }
 .fg-screen .fg-btn--glass { min-height: 52px; }
 .fg-screen .fg-link { min-height: 0; }
+.fg-screen .fg-back { background: none; border: 0; padding: 0; color: #fff; min-height: 0; }

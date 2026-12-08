@@ -4,6 +4,8 @@ import Splash from "./screens/Splash.jsx";
 import Intro from "./screens/Intro.jsx";
 import Login from "./screens/Login.jsx";
 import SignUp from "./screens/SignUp.jsx";
+import Welcome from "./screens/Welcome.jsx";
+import { BodyScreen, DEFAULT_DRAFT, GoalScreen, TrainingScreen } from "./screens/Setup.jsx";
 import { navigate, useRoute } from "./ui/router.js";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
@@ -29,6 +31,10 @@ export default function App() {
   const profileLoaded = useRef(false);
   const route = useRoute();
   const [splashDone, setSplashDone] = useState(false);
+  const [draft, setDraftState] = useState(() => {
+    try { return { ...DEFAULT_DRAFT, ...JSON.parse(localStorage.getItem("fitgpt-setup") || "{}") }; } catch { return DEFAULT_DRAFT; }
+  });
+  const setDraft = (d) => { setDraftState(d); try { localStorage.setItem("fitgpt-setup", JSON.stringify(d)); } catch { /* optional */ } };
 
   function logout() {
     setToken(null);
@@ -39,7 +45,7 @@ export default function App() {
   function signedIn(u) {
     setUser(u);
     setProfile(u.profile || DEFAULT_PROFILE);
-    profileLoaded.current = true;
+    profileLoaded.current = Boolean(u.profile); // don't auto-save defaults before setup is done
   }
 
   useEffect(() => {
@@ -70,10 +76,26 @@ export default function App() {
   }
 
   if (!user) {
-    const onAuth = ({ access_token, user: u }) => { setToken(access_token); signedIn(u); navigate("/", { replace: true }); };
+    const onAuth = ({ access_token, user: u }) => {
+      setToken(access_token); signedIn(u);
+      navigate(u.profile ? "/" : "/setup/goal", { replace: true });
+    };
     if (route === "/login") return <Login onAuth={onAuth} />;
     if (route === "/signup") return <SignUp onAuth={onAuth} />;
+    if (route.startsWith("/welcome/")) return <Welcome step={Number(route.split("/")[2]) || 1} />;
     return <Intro />;
+  }
+
+  // New account: 11–13 setup before entering the app
+  if (!user.profile) {
+    if (route === "/setup/body") return <BodyScreen draft={draft} setDraft={setDraft} />;
+    if (route === "/setup/training") {
+      return <TrainingScreen draft={draft} setDraft={setDraft} onDone={(u) => {
+        signedIn(u); try { localStorage.removeItem("fitgpt-setup"); } catch { /* optional */ }
+        navigate("/", { replace: true });
+      }} />;
+    }
+    return <GoalScreen draft={draft} setDraft={setDraft} />;
   }
 
   return (

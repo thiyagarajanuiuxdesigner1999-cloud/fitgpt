@@ -92,3 +92,14 @@ def test_delete_account_removes_everything(client):
 def test_mobile_cors(client):
     r = client.options("/api/health", headers={"Origin": "capacitor://localhost", "Access-Control-Request-Method": "GET"})
     assert r.headers.get("access-control-allow-origin") == "capacitor://localhost"
+
+
+def test_profile_with_setup_preferences(client):
+    h = register(client, "setup@example.com")
+    prof = {**PROFILE, "goal": "strength", "location": "gym", "days_per_week": 5, "session_minutes": 45,
+            "experience": "intermediate", "equipment": ["dumbbells", "barbell", "machines"]}
+    r = client.put("/api/profile", json=prof, headers=h)
+    assert r.status_code == 200 and r.json()["profile"]["equipment"] == ["dumbbells", "barbell", "machines"]
+    m = client.post("/api/metrics", json=prof).json()
+    assert m["target_calories"] > m["tdee"]  # strength goal = small surplus
+    assert client.put("/api/profile", json={**prof, "equipment": ["laser"]}, headers=h).status_code == 422

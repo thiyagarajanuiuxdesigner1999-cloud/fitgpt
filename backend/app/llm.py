@@ -44,7 +44,8 @@ def _profile_context(profile: Optional[Profile]) -> str:
     return (
         f"\nUser profile: {p['age']}y {p['sex']}, {p['height_cm']} cm, {p['weight_kg']} kg, "
         f"activity {p['activity']}, goal {p['goal']}. "
-        f"BMI {m['bmi']} ({m['bmi_category']}), maintenance ~{m['tdee']} kcal, "
+        + (f"Trains at {p['location']}, {p['days_per_week']} days/week, {p['session_minutes']} min, {p['experience']}, equipment: {', '.join(p['equipment']) or 'none'}. " if p.get('days_per_week') else "")
+        + f"BMI {m['bmi']} ({m['bmi_category']}), maintenance ~{m['tdee']} kcal, "
         f"target ~{m['target_calories']} kcal, protein ~{m['protein_g']} g/day."
     )
 
@@ -131,7 +132,7 @@ EXERCISES = {
 
 def _mock_plan(req: PlanRequest) -> WorkoutPlan:
     sets = {"beginner": 3, "intermediate": 4, "advanced": 5}[req.experience]
-    reps = {"lose": "12-15", "maintain": "10-12", "gain": "6-10"}[req.profile.goal]
+    reps = {"lose": "12-15", "gain": "8-12", "strength": "4-6", "fitness": "12-15"}.get(req.profile.goal, "10-12")
     focuses = ["Full body"] if req.days_per_week <= 2 else ["Upper body", "Lower body", "Full body"]
     count = max(3, min(6, req.minutes_per_session // 10))
     days = []
