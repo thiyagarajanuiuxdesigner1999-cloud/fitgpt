@@ -53,6 +53,7 @@ export const getHistory = () => json("/api/history?limit=50");
 export const clearHistory = () => request("/api/history", { method: "DELETE" });
 export const createPlan = (payload) => json("/api/plan", { method: "POST", body: payload });
 export const getPlans = () => json("/api/plans");
+export const updatePlan = (id, plan) => json(`/api/plans/${id}`, { method: "PUT", body: plan });
 export const deletePlan = (id) => request(`/api/plans/${id}`, { method: "DELETE" });
 
 /** Streams the chat reply, calling onToken for each chunk as it arrives. */
@@ -81,4 +82,5 @@ export const getBillingStatus = () => json("/api/billing/status");
 
 // Workout logging
 export const saveWorkout = (w) => json("/api/workouts", { method: "POST", body: w });
-export const getWorkouts = () => json("/api/workouts?limit=50");
+export const getWorkouts = () => json("/api/workouts?limit=200");
+export const getWorkout = (id) => json(`/api/workouts/${id}`);

@@ -3,12 +3,13 @@ import logo from "../assets/opt/logo-small.webp";
 import { createPlan, getPlans, saveWorkout } from "../api.js";
 import { goBack, navigate } from "../ui/router.js";
 import { GOAL_PLAN, LEVEL, benchVideo, dayImage, exerciseInfo, kcal, planHero, repTarget } from "./data.js";
+import { beep, buzz, loadSettings, scheduleOf } from "./settings.js";
 import "./workouts.css";
 
 const EQUIP = (p) => (p?.location === "home" && !(p?.equipment || []).some((e) => ["dumbbells", "barbell", "machines", "kettlebell"].includes(e)))
   ? "none" : (p?.equipment || []).some((e) => ["barbell", "machines"].includes(e)) ? "full_gym" : "dumbbells";
 
-function Header({ onBack, right }) {
+export function Header({ onBack, right }) {
   return (
     <header className="fg-header wk__header">
       <button className="fg-back" onClick={onBack} aria-label="Back">←</button>
@@ -18,7 +19,7 @@ function Header({ onBack, right }) {
   );
 }
 
-function usePlan() {
+export function usePlan() {
   const [state, setState] = useState({ loading: true, plan: null });
   const reload = () => getPlans().then((p) => setState({ loading: false, plan: p[0] || null })).catch(() => setState({ loading: false, plan: null }));
   useEffect(() => { reload(); }, []);
@@ -26,12 +27,12 @@ function usePlan() {
 }
 
 // 21 Exercise Plans
-export function PlanScreen({ profile }) {
+export function PlanScreen({ profile, rebuild = false }) {
   const [{ loading, plan }, reload] = usePlan();
   const [week, setWeek] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState(rebuild);
 
   async function generate() {
     setBusy(true); setError(""); setConfirm(false);
@@ -44,7 +45,8 @@ export function PlanScreen({ profile }) {
   }
 
   const days = plan?.plan?.days || [];
-  const today = (new Date().getDay() + 6) % 7; // Monday = 0
+  const todayIdx = scheduleOf(plan?.plan).indexOf((new Date().getDay() + 6) % 7); // Monday = 0
+  const minutes = plan?.plan?.minutes || profile?.session_minutes || 45;
   return (
     <main className="fg-screen wk">
       <Header onBack={() => goBack("/")} />
@@ -66,8 +68,13 @@ export function PlanScreen({ profile }) {
         {week > 1 && <p className="wk__note">Same sessions as week 1 — add a little weight or one rep each week.</p>}
         <div className="wk__current">
           <img src={planHero} alt="" />
-          <div><small>CURRENT PLAN</small><strong>{GOAL_PLAN[profile?.goal] || "YOUR PLAN"}</strong><span>{days.length} days · {profile?.session_minutes || 45} min sessions</span></div>
-          <button className="wk__edit" onClick={() => setConfirm(true)} aria-label="Rebuild plan">✎</button>
+          <div><small>CURRENT PLAN</small><strong>{GOAL_PLAN[profile?.goal] || "YOUR PLAN"}</strong><span>{days.length} days · {minutes} min sessions</span></div>
+          <button className="wk__edit" onClick={() => navigate("/plan/edit")} aria-label="Edit plan">✎</button>
+        </div>
+        <div className="wk__tools">
+          <button onClick={() => navigate("/plan/calendar")}><span aria-hidden="true">▦</span>Calendar</button>
+          <button onClick={() => navigate("/plan/history")}><span aria-hidden="true">↺</span>History</button>
+          <button onClick={() => navigate("/plan/settings")}><span aria-hidden="true">⚙</span>Settings</button>
         </div>
         <h2 className="wk__section">WORKOUT SCHEDULE</h2>
         <div className="wk__days">
@@ -75,9 +82,9 @@ export function PlanScreen({ profile }) {
             <button key={i} className="wk__day" onClick={() => navigate(`/plan/day/${i}`)}>
               <img src={dayImage(d.focus, i)} alt="" />
               <span className="wk__daytext">
-                <strong>DAY {i + 1} {i === today % days.length && week === 1 && <em>TODAY</em>}</strong>
+                <strong>DAY {i + 1} {i === todayIdx && week === 1 && <em>TODAY</em>}</strong>
                 <small>{d.focus || d.day}</small>
-                <span className="wk__meta">⏱ {profile?.session_minutes || 45} min · {d.exercises.length} exercises</span>
+                <span className="wk__meta">⏱ {minutes} min · {d.exercises.length} exercises</span>
               </span>
               <span className="wk__go">›</span>
             </button>
@@ -110,7 +117,7 @@ export function SessionScreen({ dayIndex, profile }) {
       <Header onBack={() => goBack("/plan")} />
       <p className="wk__eyebrow">WORKOUT SESSION</p>
       <h1 className="fg-h1">{day.focus || day.day}</h1>
-      <p className="wk__sub">{day.exercises.length} Exercises · ~{profile?.session_minutes || 45} min · {LEVEL[profile?.experience] || "Moderate"}</p>
+      <p className="wk__sub">{day.exercises.length} Exercises · ~{plan.plan.minutes || profile?.session_minutes || 45} min · {LEVEL[profile?.experience] || "Moderate"}</p>
       <div className="wk__progress"><span className="wk__ring" style={{ "--p": 0 }}><b>0%</b></span>
         <div><strong>Workout Progress</strong><small>0 / {day.exercises.length} Exercises</small></div></div>
       <div className="wk__exlist">
@@ -178,7 +185,9 @@ export function WorkoutRunner({ dayIndex, profile }) {
   const [result, setResult] = useState(null);
   const [feeling, setFeeling] = useState("right");
   const [err, setErr] = useState("");
+  const [settings] = useState(loadSettings);
   const tick = useRef(null);
+  const prevRest = useRef(null);
 
   useEffect(() => {
     if (!day || state) return;
@@ -191,6 +200,20 @@ export function WorkoutRunner({ dayIndex, profile }) {
     tick.current = setInterval(() => setRest((r) => (r <= 1 ? null : r - 1)), 1000);
     return () => clearInterval(tick.current);
   }, [rest == null, paused]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { // countdown beeps and the end-of-rest alert
+    const prev = prevRest.current;
+    prevRest.current = rest;
+    if (rest != null && rest <= 3 && rest > 0 && settings.countdown && settings.sound) beep(90, 660);
+    if (rest == null && prev === 1 && settings.sound) { beep(420, 880); buzz([200, 80, 200]); }
+  }, [rest]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { // keep the screen on while training
+    if (!settings.keepAwake || phase !== "run" || !navigator.wakeLock) return undefined;
+    let lock = null;
+    const grab = () => { if (document.visibilityState === "visible") navigator.wakeLock.request("screen").then((l) => { lock = l; }).catch(() => {}); };
+    grab();
+    document.addEventListener("visibilitychange", grab);
+    return () => { document.removeEventListener("visibilitychange", grab); lock?.release().catch(() => {}); };
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading || !state) return <main className="fg-screen wk"><Header onBack={() => goBack("/plan")} /><p className="fg-sub">{loading ? "Loading…" : "This workout isn't in your current plan."}</p></main>;
 
@@ -198,11 +221,15 @@ export function WorkoutRunner({ dayIndex, profile }) {
   const doneCount = state.exercises.filter((e) => e.sets.every((s) => s.done)).length;
   const update = (fn) => setState((s) => { const n = structuredClone(s); fn(n); return n; });
   const minutes = Math.max(1, Math.round((Date.now() - new Date(state.startedAt)) / 60000));
+  const allSets = state.exercises.flatMap((e) => e.sets.map((s) => ({ ...s, weight: e.weight })));
+  const setsDone = allSets.filter((s) => s.done).length;
+  const setsAll = allSets.length;
+  const volume = allSets.filter((s) => s.done).reduce((a, s) => a + s.reps * s.weight, 0);
 
   function toggleSet(i) {
     const wasDone = ex.sets[i].done;
     update((n) => { n.exercises[n.current].sets[i].done = !wasDone; });
-    if (!wasDone) setRest(ex.rest || 60);
+    if (!wasDone && settings.autoRest) setRest(settings.rest || ex.rest || 60);
   }
 
   async function finish() {
@@ -279,7 +306,7 @@ export function WorkoutRunner({ dayIndex, profile }) {
   const go = (i) => update((n) => { n.current = Math.min(Math.max(i, 0), n.exercises.length - 1); });
   return (
     <main className="fg-screen wk">
-      <Header onBack={() => setQuit(true)} />
+      <Header onBack={() => setQuit(true)} right={<button className="wk__gear" onClick={() => navigate("/plan/settings")} aria-label="Workout settings">⚙</button>} />
       <p className="wk__eyebrow">ACTIVE WORKOUT</p>
       <div className="wk__activehead"><h1 className="fg-h1">{ex.name}</h1><span className="wk__daypill">{day.focus || day.day}</span></div>
       <p className="wk__sub">Set {Math.min(ex.sets.filter((s) => s.done).length + 1, ex.sets.length)} of {ex.sets.length} · {ex.target} Reps</p>
@@ -288,11 +315,16 @@ export function WorkoutRunner({ dayIndex, profile }) {
       <div className="wk__stats wk__stats--3">
         <span><small>Primary Muscle</small><b>{info.muscles[0]}</b></span>
         <span><small>Weight (kg)</small><span className="wk__step">
-          <button onClick={() => update((n) => { const e = n.exercises[n.current]; e.weight = Math.max(0, e.weight - 2.5); })} aria-label="Less weight">−</button>
+          <button onClick={() => update((n) => { const e = n.exercises[n.current]; e.weight = Math.max(0, +(e.weight - settings.step).toFixed(2)); })} aria-label="Less weight">−</button>
           <b>{ex.weight}</b>
-          <button onClick={() => update((n) => { n.exercises[n.current].weight += 2.5; })} aria-label="More weight">+</button></span></span>
+          <button onClick={() => update((n) => { const e = n.exercises[n.current]; e.weight = +(e.weight + settings.step).toFixed(2); })} aria-label="More weight">+</button></span></span>
         <span><small>Reps</small><b>{ex.target}</b></span>
       </div>
+      {settings.warmup && state.current === 0 && !ex.sets.some((s) => s.done) && (
+        <p className="wk__warm"><b>Warm up first:</b> {ex.weight > 0
+          ? `8 reps at ${Math.round(ex.weight * 0.5 / settings.step) * settings.step} kg, then 4 reps at ${Math.round(ex.weight * 0.7 / settings.step) * settings.step} kg.`
+          : "1–2 light sets of 8–10 reps before your working sets."}</p>
+      )}
       <div className="wk__setrows">
         {ex.sets.map((s, i) => (
           <div key={i} className={`wk__setrow${!s.done && ex.sets.findIndex((x) => !x.done) === i ? " on" : ""}${s.done ? " done" : ""}`}>
@@ -318,8 +350,9 @@ export function WorkoutRunner({ dayIndex, profile }) {
       {quit && (
         <div className="sheet__scrim" onClick={() => setQuit(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <i className="sheet__grab" /><h2>End workout?</h2>
-            <p>Save what you've done so far, or discard this session.</p>
+            <i className="sheet__grab" /><span className="sheet__icon" aria-hidden="true">❚❚</span><h2>End this workout?</h2>
+            <p>You have done {setsDone} of {setsAll} sets in {minutes} min. Save what you did, or discard this session.</p>
+            <div className="wk__tiles wk__tiles--sheet"><span><b>{setsDone}/{setsAll}</b><small>Sets</small></span><span><b>{minutes} min</b><small>Time</small></span><span><b>{Math.round(volume).toLocaleString("en-IN")} kg</b><small>Volume</small></span></div>
             <button className="fg-btn fg-btn--primary" onClick={() => { setQuit(false); setPhase("summary"); }}>Save and finish</button>
             <button className="fg-btn fg-btn--danger" onClick={() => { try { localStorage.removeItem(KEY); } catch { /* optional */ } navigate("/plan", { replace: true }); }}>Discard workout</button>
             <button className="fg-btn fg-btn--glass" onClick={() => setQuit(false)}>Keep going</button>

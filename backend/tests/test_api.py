@@ -117,3 +117,31 @@ def test_workout_logging_bests_and_streak(client):
     again = client.post("/api/workouts", json=w, headers=h).json()
     assert again["new_bests"] == []  # same weight is not a new best
     assert len(client.get("/api/workouts", headers=h).json()) == 2
+
+
+def test_workout_detail_is_private(client):
+    h = register(client, "owner@example.com")
+    w = {"title": "Legs", "started_at": "2026-12-07T18:00:00+05:30", "duration_s": 1800,
+         "exercises": [{"name": "Squat", "sets": [{"reps": 5, "weight_kg": 80}]}]}
+    wid = client.post("/api/workouts", json=w, headers=h).json()["workout"]["id"]
+    got = client.get(f"/api/workouts/{wid}", headers=h)
+    assert got.status_code == 200 and got.json()["volume_kg"] == 400.0
+    other = register(client, "other@example.com")
+    assert client.get(f"/api/workouts/{wid}", headers=other).status_code == 404
+
+
+def test_edit_plan(client):
+    h = register(client, "planner@example.com")
+    plan = client.post("/api/plan", json={"profile": PROFILE, "days_per_week": 2}, headers=h).json()
+    days = plan["plan"]["days"]
+    days[0]["exercises"] = [{"name": "Push-up", "sets": 3, "reps": "10-15", "rest_seconds": 60}]
+    body = {"title": "My plan", "days": days, "schedule": [0, 3], "minutes": 60}
+    r = client.put(f"/api/plans/{plan['id']}", json=body, headers=h)
+    assert r.status_code == 200, r.text
+    saved = client.get("/api/plans", headers=h).json()[0]["plan"]
+    assert saved["schedule"] == [0, 3] and saved["minutes"] == 60 and saved["days"][0]["exercises"][0]["name"] == "Push-up"
+    bad = dict(body, schedule=[0, 0])
+    assert client.put(f"/api/plans/{plan['id']}", json=bad, headers=h).status_code == 422
+    assert client.put(f"/api/plans/{plan['id']}", json=dict(body, schedule=[1]), headers=h).status_code == 422
+    other = register(client, "nosy@example.com")
+    assert client.put(f"/api/plans/{plan['id']}", json=body, headers=other).status_code == 404

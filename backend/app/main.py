@@ -26,6 +26,7 @@ from .models import Message, Plan, User, WeightEntry, WorkoutLog  # noqa: E402
 from .passwords import hash_password, verify_password  # noqa: E402
 from .ratelimit import RateLimiter, client_ip  # noqa: E402
 from .schemas import (  # noqa: E402
+    PlanUpdate,
     ChatRequest, LoginRequest, MessageOut, Metrics, PlanRequest, Profile,
     DeleteAccountRequest, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutIn, WorkoutOut, WorkoutPlan, WorkoutSaved,
 )
@@ -208,6 +209,17 @@ def list_plans(user: User = Depends(current_user), db: Session = Depends(get_db)
     return [saved_plan(p) for p in rows]
 
 
+@app.put("/api/plans/{plan_id}", response_model=SavedPlan)
+def update_plan(plan_id: int, body: PlanUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    row = db.get(Plan, plan_id)
+    if row is None or row.user_id != user.id:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    row.title = body.title[:200]
+    row.data_json = WorkoutPlan.model_validate(body.model_dump()).model_dump_json()
+    db.commit()
+    return saved_plan(row)
+
+
 @app.delete("/api/plans/{plan_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_plan(plan_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.get(Plan, plan_id)
@@ -283,6 +295,14 @@ def list_workouts(limit: int = 50, user: User = Depends(current_user), db: Sessi
         q = q.where(WorkoutLog.started_at >= datetime.now(timezone.utc) - timedelta(days=entitlements.FREE_HISTORY_DAYS))
     rows = db.scalars(q.order_by(WorkoutLog.started_at.desc()).limit(min(max(limit, 1), 200))).all()
     return [workouts.to_out(r.id, _workout_in(r)) for r in rows]
+
+
+@app.get("/api/workouts/{workout_id}", response_model=WorkoutOut)
+def get_workout(workout_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    row = db.get(WorkoutLog, workout_id)
+    if row is None or row.user_id != user.id:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    return workouts.to_out(row.id, _workout_in(row))
 
 
 # ---------- FitGPT Pro ----------

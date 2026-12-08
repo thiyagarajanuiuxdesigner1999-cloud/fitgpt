@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import model_validator, BaseModel, Field
 
 Sex = Literal["male", "female"]
 Activity = Literal["sedentary", "light", "moderate", "active", "very_active"]
@@ -105,6 +105,39 @@ class WorkoutPlan(BaseModel):
     title: str
     days: List[WorkoutDay]
     tips: List[str] = []
+    schedule: List[int] = []  # weekday per training day, Monday = 0
+    minutes: Optional[int] = None
+
+
+class ExerciseEdit(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    sets: int = Field(ge=1, le=10)
+    reps: str = Field(min_length=1, max_length=20)
+    rest_seconds: int = Field(ge=0, le=600)
+
+
+class DayEdit(BaseModel):
+    day: str = Field(min_length=1, max_length=40)
+    focus: str = Field(max_length=120)
+    exercises: List[ExerciseEdit] = Field(min_length=1, max_length=15)
+
+
+class PlanUpdate(BaseModel):
+    """A user's edits to their plan: exercises, training days and session length."""
+    title: str = Field(min_length=1, max_length=200)
+    days: List[DayEdit] = Field(min_length=1, max_length=7)
+    tips: List[str] = Field(default=[], max_length=10)
+    schedule: List[int] = Field(default=[], max_length=7)
+    minutes: Optional[int] = Field(default=None, ge=15, le=120)
+
+    @model_validator(mode="after")
+    def _schedule_matches_days(self):
+        if self.schedule:
+            if len(self.schedule) != len(self.days):
+                raise ValueError("Pick one training day for each workout day")
+            if len(set(self.schedule)) != len(self.schedule) or not all(0 <= d <= 6 for d in self.schedule):
+                raise ValueError("Training days must be different weekdays")
+        return self
 
 
 class SavedPlan(BaseModel):

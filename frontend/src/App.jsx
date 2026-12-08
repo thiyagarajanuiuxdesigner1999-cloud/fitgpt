@@ -13,6 +13,7 @@ import { CoachChat, CoachHome } from "./screens/Coach.jsx";
 import Notifications from "./screens/Notifications.jsx";
 import Settings from "./screens/Settings.jsx";
 import { ExerciseScreen, PlanScreen, SessionScreen, WorkoutRunner } from "./workouts/Workouts.jsx";
+import { CalendarScreen, EditPlanScreen, HistoryScreen, LibraryScreen, PastWorkoutScreen, WorkoutSettingsScreen } from "./workouts/Manage.jsx";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
 import PlanGenerator from "./components/PlanGenerator.jsx";
@@ -125,10 +126,18 @@ export default function App() {
   }
   if (section === "plan") {
     const parts = path.split("/"); // /plan, /plan/day/N, /plan/day/N/go, /plan/ex/D/E
+    const qp = new URLSearchParams(query);
+    const swap = qp.get("swap");
     const screen = parts[2] === "day" && parts[4] === "go" ? <WorkoutRunner dayIndex={Number(parts[3])} profile={profile} />
       : parts[2] === "day" ? <SessionScreen dayIndex={Number(parts[3])} profile={profile} />
         : parts[2] === "ex" ? <ExerciseScreen dayIndex={Number(parts[3])} exIndex={Number(parts[4])} />
-          : <PlanScreen profile={profile} />;
+          : parts[2] === "calendar" ? <CalendarScreen />
+            : parts[2] === "edit" ? <EditPlanScreen />
+              : parts[2] === "library" ? <LibraryScreen swap={swap == null ? null : Number(swap)} />
+                : parts[2] === "settings" ? <WorkoutSettingsScreen />
+                  : parts[2] === "history" && parts[3] ? <PastWorkoutScreen key={parts[3]} id={Number(parts[3])} profile={profile} />
+                    : parts[2] === "history" ? <HistoryScreen />
+                      : <PlanScreen key={query} profile={profile} rebuild={qp.get("rebuild") === "1"} />;
     return <AppShell active="plan" hideNav={parts[4] === "go"}>{screen}</AppShell>;
   }
   if (section === "settings") {
