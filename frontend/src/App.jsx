@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { getHealth, getToken, me, saveProfile, setToken, setUnauthorizedHandler } from "./api.js";
-import AuthPage from "./components/AuthPage.jsx";
+import Splash from "./screens/Splash.jsx";
+import Intro from "./screens/Intro.jsx";
+import Login from "./screens/Login.jsx";
+import SignUp from "./screens/SignUp.jsx";
+import { navigate, useRoute } from "./ui/router.js";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
 import PlanGenerator from "./components/PlanGenerator.jsx";
@@ -23,6 +27,8 @@ export default function App() {
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [health, setHealth] = useState(null);
   const profileLoaded = useRef(false);
+  const route = useRoute();
+  const [splashDone, setSplashDone] = useState(false);
 
   function logout() {
     setToken(null);
@@ -58,15 +64,16 @@ export default function App() {
     </span>
   );
 
-  if (checking) return <div className="app"><p className="note">Loading…</p></div>;
+  // Launch: splash until the session check finishes (and at least the splash animation)
+  if (checking || !splashDone) {
+    return <Splash onDone={() => setSplashDone(true)} />;
+  }
 
   if (!user) {
-    return (
-      <div className="app">
-        <header><h1>💪 FitGPT</h1>{badge}</header>
-        <AuthPage onAuth={({ access_token, user: u }) => { setToken(access_token); signedIn(u); }} />
-      </div>
-    );
+    const onAuth = ({ access_token, user: u }) => { setToken(access_token); signedIn(u); navigate("/", { replace: true }); };
+    if (route === "/login") return <Login onAuth={onAuth} />;
+    if (route === "/signup") return <SignUp onAuth={onAuth} />;
+    return <Intro />;
   }
 
   return (

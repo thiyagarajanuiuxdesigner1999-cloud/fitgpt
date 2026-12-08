@@ -1,0 +1,88 @@
+/* FITGPT design system — values taken from the Figma file "FITGPT" (refined v2). */
+:root {
+  --fg-black: #000;
+  --fg-ink: #080808;
+  --fg-surface: rgba(22, 22, 24, 0.8);
+  --fg-field: rgba(20, 20, 20, 0.72);
+  --fg-border: rgba(255, 255, 255, 0.08);
+  --fg-border-strong: rgba(255, 255, 255, 0.12);
+  --fg-text: #fff;
+  --fg-text-2: rgba(255, 255, 255, 0.6);
+  --fg-text-3: rgba(255, 255, 255, 0.42);
+  --fg-orange: #ff7800;
+  --fg-orange-2: #ff6a00;
+  --fg-grad: linear-gradient(90deg, #ff8c1a, #ff6b00);
+  --fg-danger: #ff5252;
+  --fg-r-field: 14px;
+  --fg-r-btn: 16px;
+  --fg-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html, body { background: var(--fg-black); }
+
+.fg-screen {
+  position: relative; min-height: 100dvh; max-width: 430px; margin: 0 auto; overflow: hidden;
+  background: var(--fg-black); color: var(--fg-text); font-family: var(--fg-font);
+  display: flex; flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+}
+.fg-screen * { box-sizing: border-box; }
+.fg-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.fg-content { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; }
+
+/* Header: back arrow + centered logo */
+.fg-header { position: relative; z-index: 2; height: 44px; display: flex; align-items: center; justify-content: center; }
+.fg-header .fg-back { position: absolute; left: -8px; top: 0; width: 48px; height: 44px; display: grid; place-items: center;
+  background: none; border: 0; color: #fff; font-size: 24px; cursor: pointer; }
+.fg-header .fg-logo { height: 40px; width: 120px; object-fit: contain; }
+
+/* Type */
+.fg-h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.26px; line-height: 1.15; margin: 0; }
+.fg-sub { font-size: 14px; color: var(--fg-text-2); margin: 4px 0 0; }
+.fg-small { font-size: 12px; color: var(--fg-text-2); }
+.fg-link { background: none; border: 0; padding: 4px; color: var(--fg-orange); font: 600 13px var(--fg-font); cursor: pointer; }
+
+/* Fields */
+.fg-field { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px 0 14px;
+  background: var(--fg-field); border: 1px solid var(--fg-border-strong); border-radius: var(--fg-r-field);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.fg-field:focus-within { border-color: rgba(255, 120, 0, 0.7); }
+.fg-field img { width: 24px; height: 24px; flex: none; opacity: 0.9; }
+.fg-field input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: #fff; font: 400 16px var(--fg-font); }
+.fg-field input::placeholder { color: rgba(255, 255, 255, 0.5); font-size: 15px; }
+.fg-field .fg-eye { width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
+.fg-field .fg-eye img { width: 40px; height: 40px; }
+
+/* Stacked field (label above value) — Login */
+.fg-field--stacked { height: auto; flex-direction: column; align-items: stretch; gap: 2px; padding: 14px 16px;
+  background: var(--fg-surface); border-color: var(--fg-border); }
+.fg-field--stacked label { font-size: 12px; color: var(--fg-text-2); }
+.fg-field--stacked input { height: 24px; font-weight: 500; }
+
+/* Buttons */
+.fg-btn { width: 100%; min-height: 54px; border-radius: var(--fg-r-btn); border: 0; cursor: pointer;
+  font: 700 16px var(--fg-font); letter-spacing: 0.32px; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.fg-btn:disabled { opacity: 0.6; cursor: default; }
+.fg-btn--primary { background: var(--fg-grad); box-shadow: 0 8px 24px -4px rgba(255, 120, 0, 0.35); }
+.fg-btn--outline { background: rgba(255, 120, 0, 0.1); border: 1px solid rgba(255, 120, 0, 0.5); color: var(--fg-orange-2); font-weight: 600; border-radius: var(--fg-r-field); }
+.fg-btn--glass { background: rgba(20, 20, 20, 0.6); border: 1px solid var(--fg-border-strong); font-weight: 600; font-size: 15px; letter-spacing: 0; border-radius: var(--fg-r-field); min-height: 52px; backdrop-filter: blur(8px); }
+.fg-btn--danger { background: rgba(255, 82, 82, 0.12); border: 1px solid rgba(255, 82, 82, 0.6); color: var(--fg-danger); font-weight: 600; border-radius: var(--fg-r-field); }
+
+.fg-error { color: #ff8a80; font-size: 13px; margin: 0; }
+.fg-divider { display: flex; align-items: center; gap: 12px; color: rgba(255, 255, 255, 0.5); font-size: 12px; font-weight: 500; }
+.fg-divider::before, .fg-divider::after { content: ""; flex: 1; height: 1px; background: var(--fg-border-strong); }
+.fg-legal { text-align: center; font-size: 11px; line-height: 16px; color: var(--fg-text-3); }
+.fg-legal a { color: rgba(255, 255, 255, 0.75); }
+
+@media (prefers-reduced-motion: reduce) { .fg-screen *, .fg-screen *::before { animation: none !important; transition: none !important; } }
+
+/* Isolate new screens from the legacy global styles (styles.css) */
+.fg-screen label { display: block; font-size: inherit; color: inherit; gap: 0; }
+.fg-screen label.fg-field { display: flex; flex-direction: row; gap: 12px; }
+.fg-screen .fg-field--stacked { display: flex; flex-direction: column; }
+.fg-screen .fg-field--stacked label { display: block; font-size: 12px; color: var(--fg-text-2); }
+.fg-screen input { border: 0; background: none; padding: 0; min-height: 0; border-radius: 0; font-family: var(--fg-font); }
+.fg-screen button { min-height: 0; }
+.fg-screen .fg-btn { min-height: 54px; }
+.fg-screen .fg-btn--glass { min-height: 52px; }
+.fg-screen .fg-link { min-height: 0; }

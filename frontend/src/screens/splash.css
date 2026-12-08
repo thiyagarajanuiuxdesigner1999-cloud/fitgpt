@@ -1,0 +1,12 @@
+.splash { padding: 0; justify-content: center; align-items: center; }
+.splash__vignette { background: radial-gradient(ellipse at center, rgba(5, 5, 5, 0.85) 0%, rgba(5, 5, 5, 0.35) 55%, rgba(0, 0, 0, 0) 100%); }
+.splash__center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; margin-top: -40px; }
+.splash__glow { position: absolute; top: 20px; width: 420px; max-width: none; pointer-events: none; }
+.splash__logo { position: relative; width: min(356px, 88vw); height: auto; }
+.splash__track { position: relative; width: 148px; height: 4px; margin-top: 56px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.splash__fill { width: 0; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #ffbf59, #ff7800);
+  box-shadow: 0 0 8px rgba(255, 120, 0, 0.6); animation: splash-fill 1.5s ease-out forwards; }
+@keyframes splash-fill { to { width: 100%; } }
+.splash__status { margin: 14px 0 0; font-size: 13px; letter-spacing: 0.13px; color: var(--fg-text-2); }
+.splash__footer { position: absolute; z-index: 1; bottom: max(52px, calc(env(safe-area-inset-bottom) + 40px)); left: 0; right: 0; margin: 0;
+  text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 1.8px; color: rgba(255, 255, 255, 0.4); white-space: pre; }
