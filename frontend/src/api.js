@@ -105,3 +105,9 @@ export const changePassword = (current_password, new_password) => request("/api/
 export const getMeasurements = () => json("/api/measurements");
 export const saveMeasurement = (m) => json("/api/measurements", { method: "POST", body: m });
 export const deleteMeasurement = (id) => request(`/api/measurements/${id}`, { method: "DELETE" });
+
+// 63 Download my data: the whole account as a JSON file
+export async function exportData() {
+  const res = await request("/api/auth/export");
+  return res.blob();
+}

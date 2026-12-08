@@ -33,3 +33,22 @@ def test_update_name_and_change_password(client):
     assert client.post("/api/auth/change-password", json={"current_password": "password123", "new_password": "newpass123"}, headers=h).status_code == 204
     assert client.post("/api/auth/login", json={"email": "rename@example.com", "password": "newpass123"}).status_code == 200
     assert client.post("/api/auth/login", json={"email": "rename@example.com", "password": "password123"}).status_code == 401
+
+
+def test_export_my_data(client):
+    h = register(client, "export@example.com")
+    client.put("/api/profile", json={**PROFILE, "sex": "male", "height_cm": 175}, headers=h)
+    client.post("/api/measurements", json={"day": "2026-12-01", "waist_cm": 86, "neck_cm": 39}, headers=h)
+    client.post("/api/progress", json={"day": "2026-12-01", "weight_kg": 80}, headers=h)
+    other = register(client, "export2@example.com")
+    client.post("/api/measurements", json={"day": "2026-12-01", "waist_cm": 90}, headers=other)
+    r = client.get("/api/auth/export", headers=h)
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    data = r.json()
+    assert data["account"]["email"] == "export@example.com"
+    assert data["profile"]["height_cm"] == 175
+    assert len(data["measurements"]) == 1 and data["measurements"][0]["waist_cm"] == 86
+    assert data["measurements"][0]["day"] == "2026-12-01" and "user_id" not in data["measurements"][0]
+    assert len(data["weights"]) == 1
+    assert "password_hash" not in r.text
+    assert client.get("/api/auth/export").status_code == 401

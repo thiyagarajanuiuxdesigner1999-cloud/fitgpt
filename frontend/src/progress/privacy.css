@@ -1,0 +1,61 @@
+/* 63–66 privacy and data, delete account, account deleted, policy */
+.pv .fg-h1 { margin-top: 18px; }
+.pv__lead { margin: 12px 0 18px; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, 0.6); }
+.pv__list { display: flex; flex-direction: column; gap: 15px; }
+.pv__row { display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 0 16px; border-radius: 14px; cursor: pointer; text-align: left;
+  background: rgba(23, 23, 26, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; font-family: var(--fg-font); }
+.pv__row span { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.pv__row strong { font-size: 15px; font-weight: 600; }
+.pv__row small { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.pv__row i { font-style: normal; font-size: 18px; color: var(--fg-orange); }
+.pv__row:disabled { opacity: 0.7; cursor: progress; }
+.pv__note { margin: 14px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.7); text-align: center; }
+.pv__danger { width: 100%; min-height: 56px; margin-top: auto; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 82, 82, 0.08); border: 1px solid rgba(255, 82, 82, 0.6); color: #ff5a5a; font: 600 16px var(--fg-font); }
+.pv__danger:disabled { opacity: 0.5; cursor: default; }
+.pv > .pv__danger { margin-top: auto; margin-bottom: 8px; }
+.pv__list + .pv__danger, .pv__note + .pv__danger { margin-top: auto; }
+.pv__sheet h2 { margin: 0 0 10px; }
+.pv__sheet p { margin: 0 0 10px; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, 0.65); text-align: left; }
+
+/* 64 */
+.pv__form { flex: 1; display: flex; flex-direction: column; margin-top: 14px; }
+.pv__warn { padding: 14px 16px; border-radius: 14px; background: rgba(255, 82, 82, 0.08); border: 1px solid rgba(255, 82, 82, 0.6); }
+.pv__warn strong { font-size: 15px; font-weight: 600; color: #ff5a5a; }
+.pv__warn p { margin: 6px 0 0; font-size: 13px; line-height: 19px; color: rgba(255, 255, 255, 0.75); }
+.pv__hint { margin: 22px 0 18px; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
+.pv__field { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: rgba(23, 23, 26, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); }
+.pv__field:focus-within { border-color: rgba(255, 82, 82, 0.6); }
+.pv__field small { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.pv__field input { color: #fff; font: 500 17px var(--fg-font); outline: 0; letter-spacing: 1px; }
+.pv__form .fg-error { margin-top: 12px; }
+.pv__actions { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-bottom: 12px; }
+.pv__actions .pv__danger { margin: 0; }
+.pv__cancel { padding: 8px 20px; background: none; border: 0; cursor: pointer; font: 600 15px var(--fg-font); color: rgba(255, 255, 255, 0.75); }
+
+/* 65 */
+.pv--done { padding: 0 20px 24px; align-items: center; text-align: center; }
+.pv__logo { height: 22px; margin-top: 20px; }
+.pv__donebody { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 120px; }
+.pv__tick { width: 96px; height: 96px; border-radius: 48px; display: grid; place-items: center; background: rgba(255, 120, 0, 0.12); border: 1.5px solid rgba(255, 120, 0, 0.6); }
+.pv__donebody h1 { margin: 22px 0 14px; font-size: 26px; font-weight: 800; }
+.pv__donebody p { margin: 0; max-width: 360px; font-size: 14px; line-height: 22px; color: rgba(255, 255, 255, 0.6); }
+
+/* 66 */
+.pv__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 14px; background: rgba(23, 23, 26, 0.9); border: 1px solid rgba(255, 255, 255, 0.06); }
+.pv__tabs button { height: 36px; border: 0; border-radius: 10px; background: none; cursor: pointer; font: 600 14px var(--fg-font); color: rgba(255, 255, 255, 0.5); }
+.pv__tabs button.on { background: rgba(255, 120, 0, 0.2); border: 1px solid rgba(255, 120, 0, 0.35); color: var(--fg-orange); }
+.pv__date { margin: 14px 0 12px; font-size: 12px; color: rgba(255, 255, 255, 0.45); }
+.pv__doc { padding: 6px 16px 18px; border-radius: 14px; background: rgba(23, 23, 26, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); }
+.pv__doc h2 { margin: 14px 0 8px; font-size: 15px; font-weight: 700; }
+.pv__doc p { margin: 0; font-size: 13px; line-height: 19px; color: rgba(255, 255, 255, 0.6); }
+.pv__full { display: block; margin: 16px auto 24px; font-size: 13px; font-weight: 600; color: var(--fg-orange); text-decoration: none; text-align: center; }
+
+/* beat the generic .fg-screen label/button resets */
+.fg-screen .pv__row { min-height: 78px; }
+.fg-screen .pv__danger { min-height: 56px; }
+.fg-screen .pv__cancel { min-height: 40px; }
+.fg-screen label.pv__field { display: flex; flex-direction: column; gap: 6px; }
+.fg-screen.pv--full { min-height: 100dvh; }
+.pv__logo { height: auto; width: 78px; }
+.fg-screen .pv__logo { width: 78px; height: auto; }

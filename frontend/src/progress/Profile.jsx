@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { changePassword, deleteAccount, getMeasurements, saveProfile, updateMe } from "../api.js";
+import { changePassword, getMeasurements, saveProfile, updateMe } from "../api.js";
 import { goBack, navigate } from "../ui/router.js";
 import { Header } from "../workouts/Workouts.jsx";
 import { useActivity } from "./Progress.jsx";
@@ -8,7 +8,6 @@ import "../workouts/workouts.css";
 import "../nutrition/nutrition.css";
 import "./progress.css";
 
-const LEGAL_BASE = import.meta.env.VITE_API_URL || "";
 export const GOALS = [
   { id: "lose", title: "Lose Fat", sub: "Reduce body fat" },
   { id: "gain", title: "Build Muscle", sub: "Lean muscle and strength" },
@@ -192,39 +191,3 @@ export function ChangePasswordScreen() {
 }
 
 // ---------- Privacy and data (delete account, required by the stores) ----------
-export function PrivacyScreen({ onDeleted }) {
-  const [open, setOpen] = useState(false);
-  const [pw, setPw] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
-  async function remove(e) {
-    e.preventDefault(); setBusy(true); setErr("");
-    try { await deleteAccount(pw); onDeleted(); } catch (x) { setErr(x.message); setBusy(false); }
-  }
-  return (
-    <main className="fg-screen wk pg">
-      <Header onBack={() => goBack("/profile")} />
-      <h1 className="fg-h1">Privacy and data</h1>
-      <p className="wk__sub">What FitGPT keeps and how to remove it</p>
-      <div className="pg__list">
-        <a className="wk__row pg__row" href={`${LEGAL_BASE}/privacy.html`} target="_blank" rel="noreferrer"><span><strong>Privacy Policy</strong><small>How your data is used</small></span><i>↗</i></a>
-        <a className="wk__row pg__row" href={`${LEGAL_BASE}/terms.html`} target="_blank" rel="noreferrer"><span><strong>Terms of Use</strong><small>The rules for using FitGPT</small></span><i>↗</i></a>
-      </div>
-      <div className="wk__card pg__gap pg__privacy">
-        <p><b>Saved to your account:</b> profile, plans, workouts, meals, water, weigh-ins, measurements and coach chats.</p>
-        <p><b>Kept only on this phone:</b> progress photos. Meal photos are used once to estimate the meal and aren't stored.</p>
-      </div>
-      <button className="fg-btn fg-btn--danger pg__cta" onClick={() => setOpen(true)}>Delete my account</button>
-      {open && (
-        <div className="sheet__scrim" onClick={() => !busy && setOpen(false)}>
-          <form className="sheet" onSubmit={remove} onClick={(e) => e.stopPropagation()} aria-label="Delete account">
-            <span className="sheet__icon sheet__icon--danger">!</span><h2>Delete account?</h2>
-            <p>This permanently deletes your account and all its data. It can't be undone. Progress photos on this phone stay until you remove the app.</p>
-            <label className="nu__field"><small>Password</small><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" autoFocus /></label>
-            {err && <p className="fg-error">{err}</p>}
-            <button className="fg-btn fg-btn--danger" type="submit" disabled={busy || !pw}>{busy ? "Deleting…" : "Delete permanently"}</button>
-            <button className="fg-btn fg-btn--glass" type="button" onClick={() => setOpen(false)} disabled={busy}>Cancel</button>
-          </form>
-        </div>
-      )}
-    </main>
-  );
-}

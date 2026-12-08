@@ -136,6 +136,49 @@ def change_password(req: ChangePasswordRequest, request: Request, user: User = D
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+def _rows(db: Session, model, user_id: int) -> list:
+    """Every column of a user's rows, JSON-ready (dates as ISO strings)."""
+    out = []
+    for row in db.scalars(select(model).where(model.user_id == user_id).order_by(model.id)):
+        item = {}
+        for col in model.__table__.columns:
+            if col.name == "user_id":
+                continue
+            v = getattr(row, col.name)
+            if isinstance(v, (date, datetime)):
+                v = v.isoformat()
+            elif isinstance(v, str) and col.name.endswith("_json") and v[:1] in "[{":
+                try:
+                    v = json.loads(v)
+                except ValueError:
+                    pass
+            item[col.name] = v
+        out.append(item)
+    return out
+
+
+@app.get("/api/auth/export")
+def export_data(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Download a copy of everything stored for this account (GDPR / DPDP data access)."""
+    data = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "account": {"id": user.id, "name": user.name, "email": user.email,
+                    "created_at": user.created_at.isoformat() if getattr(user, "created_at", None) else None},
+        "profile": json.loads(user.profile_json) if getattr(user, "profile_json", None) else None,
+        "coach_messages": _rows(db, Message, user.id),
+        "plans": _rows(db, Plan, user.id),
+        "workouts": _rows(db, WorkoutLog, user.id),
+        "meals": _rows(db, MealLog, user.id),
+        "custom_foods": _rows(db, CustomFood, user.id),
+        "water": _rows(db, WaterLog, user.id),
+        "weights": _rows(db, WeightEntry, user.id),
+        "measurements": _rows(db, Measurement, user.id),
+    }
+    body = json.dumps(data, ensure_ascii=False, indent=2)
+    return Response(content=body, media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="fitgpt-data.json"'})
+
+
 @app.post("/api/auth/delete-account", status_code=status.HTTP_204_NO_CONTENT)
 def delete_account(req: DeleteAccountRequest, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Permanently deletes the account and all its data (required by App Store and Google Play)."""

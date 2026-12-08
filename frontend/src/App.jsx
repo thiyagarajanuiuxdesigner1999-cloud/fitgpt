@@ -20,7 +20,8 @@ import { MuscleLabScreen, MuscleScreen } from "./musclelab/MuscleLab.jsx";
 import { quickSession } from "./musclelab/data.js";
 import { CalendarScreen, EditPlanScreen, HistoryScreen, LibraryScreen, PastWorkoutScreen, WorkoutSettingsScreen } from "./workouts/Manage.jsx";
 import { AchievementsScreen, MeasurementsScreen, PhotosScreen, ProgressScreen, StrengthScreen, WeightScreen } from "./progress/Progress.jsx";
-import { ChangePasswordScreen, EditGoalScreen, EditProfileScreen, PrivacyScreen, ProfileScreen } from "./progress/Profile.jsx";
+import { ChangePasswordScreen, EditGoalScreen, EditProfileScreen, ProfileScreen } from "./progress/Profile.jsx";
+import { DeleteAccountScreen, PolicyScreen, PrivacyScreen } from "./progress/Privacy.jsx";
 
 const DEFAULT_PROFILE = {
   age: 25, sex: "male", height_cm: 170, weight_kg: 70, activity: "moderate", goal: "maintain",
@@ -182,11 +183,14 @@ export default function App() {
   }
   if (section === "profile") {
     const sub = path.split("/")[2];
+    // 64–66 are full screen (no tab bar)
+    if (sub === "privacy" && path.split("/")[3] === "delete") return <DeleteAccountScreen onDeleted={logout} />;
+    if (sub === "privacy" && path.split("/")[3] === "policy") return <PolicyScreen tab={new URLSearchParams(query).get("tab")} />;
     const screen = sub === "goal" ? <EditGoalScreen profile={profile} onProfile={setProfile} />
       : sub === "edit" ? <EditProfileScreen user={user} profile={profile} onUser={(u) => setUser((x) => ({ ...x, ...u }))} onProfile={setProfile} />
         : sub === "password" ? <ChangePasswordScreen />
           : sub === "achievements" ? <AchievementsScreen profile={profile} />
-            : sub === "privacy" ? <PrivacyScreen onDeleted={logout} />
+            : sub === "privacy" ? <PrivacyScreen />
               : <ProfileScreen user={user} profile={profile} />;
     return <AppShell active="profile">{screen}</AppShell>;
   }
