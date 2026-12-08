@@ -27,8 +27,12 @@ async function request(path, { method = "GET", body, signal } = {}) {
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     const detail = typeof err.detail === "string" ? err.detail
+      : err.detail?.message ? err.detail.message
       : Array.isArray(err.detail) ? "Please check the form values." : `Request failed (${res.status})`;
-    throw new Error(detail);
+    const error = new Error(detail);
+    error.status = res.status;
+    error.code = err.detail?.code; // "limit_reached" when a free-plan limit is hit
+    throw error;
   }
   return res;
 }
@@ -71,3 +75,6 @@ export const deleteWeight = (id) => request(`/api/progress/${id}`, { method: "DE
 
 // Account deletion (required by App Store / Google Play)
 export const deleteAccount = (password) => request("/api/auth/delete-account", { method: "POST", body: { password } });
+
+// FitGPT Pro
+export const getBillingStatus = () => json("/api/billing/status");
