@@ -12,5 +12,12 @@
   "src/assets/fig/icon-dumbbell.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/919a6.svg",
   "src/assets/fig/icon-apple.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/9796f.svg",
   "src/assets/fig/icon-chart.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/8b642.svg",
-  "src/assets/fig/icon-arrow-right.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/8c83c.svg"
+  "src/assets/fig/icon-arrow-right.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/8c83c.svg",
+  "src/assets/fig/icon-user.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/e807b.svg",
+  "src/assets/fig/icon-mail.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/57d77.svg",
+  "src/assets/fig/icon-google.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/145a1.svg",
+  "src/assets/fig/icon-apple-logo.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/d5298.svg",
+  "src/assets/fig/icon-back.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/a9fbd.svg",
+  "src/assets/fig/icon-lock.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/41cd5.svg",
+  "src/assets/fig/icon-eye-off.svg": "https://www.figma.com/api/mcp/asset/b09919a6-c59d-4dcf-9744-74a731a4a7b7/c58f0.svg"
 }
