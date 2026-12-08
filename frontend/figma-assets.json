@@ -118,5 +118,11 @@
   "src/assets/fig/ml/ex-legs-3.png": "https://www.figma.com/api/mcp/asset/87bb5835-e079-488c-a5ba-edb67512a791.png",
   "src/assets/fig/ml/ex-core-1.png": "https://www.figma.com/api/mcp/asset/59a311ab-d852-4fba-9acb-ca03f8a05b12.png",
   "src/assets/fig/ml/ex-core-2.png": "https://www.figma.com/api/mcp/asset/1572fc23-318e-485a-8e07-a9ca4844625b.png",
-  "src/assets/fig/ml/ex-core-3.png": "https://www.figma.com/api/mcp/asset/9df9bb3f-e7b9-4b44-9527-8393b6208ef8.png"
+  "src/assets/fig/ml/ex-core-3.png": "https://www.figma.com/api/mcp/asset/9df9bb3f-e7b9-4b44-9527-8393b6208ef8.png",
+  "src/assets/fig/as/hero.png": "https://www.figma.com/api/mcp/asset/abe3efd2-116a-4439-8989-5703df0f7fa3.png",
+  "src/assets/fig/as/icon-measure.png": "https://www.figma.com/api/mcp/asset/bc21cddb-b382-4319-96c7-92d81730f74a.png",
+  "src/assets/fig/as/icon-composition.png": "https://www.figma.com/api/mcp/asset/76612410-75a4-4d79-8425-6c5a1820db6e.png",
+  "src/assets/fig/as/icon-fitness.png": "https://www.figma.com/api/mcp/asset/f5ee9a32-1aaa-4295-a4d9-dadd77cf5c91.png",
+  "src/assets/fig/as/icon-bodyfat.png": "https://www.figma.com/api/mcp/asset/7781d2f6-2529-4b8f-846f-fc59687d0ff0.png",
+  "src/assets/fig/as/icon-bmi.png": "https://www.figma.com/api/mcp/asset/1e69de11-ad3d-42d7-a583-2debed7ca583.png"
 }
