@@ -1,0 +1,19 @@
+{
+  "appId": "com.thiyagarajan.fitgpt",
+  "appName": "FitGPT",
+  "webDir": "dist",
+  "backgroundColor": "#0f1115",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#0f1115",
+      "showSpinner": false
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { login, register } from "../api.js";
 
+const LEGAL = import.meta.env.VITE_API_URL || "";
+
 export default function AuthPage({ onAuth }) {
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -43,6 +45,12 @@ export default function AuthPage({ onAuth }) {
           {loading ? "Please wait…" : mode === "login" ? "Log in" : "Sign up"}
         </button>
       </form>
+      {mode === "register" && (
+        <p className="note">
+          By signing up you agree to the <a href={`${LEGAL}/terms.html`} target="_blank" rel="noreferrer">Terms</a> and{" "}
+          <a href={`${LEGAL}/privacy.html`} target="_blank" rel="noreferrer">Privacy Policy</a>. You must be 16 or older.
+        </p>
+      )}
       <button className="link" type="button" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>
         {mode === "login" ? "New here? Create an account" : "Already have an account? Log in"}
       </button>

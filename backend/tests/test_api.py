@@ -75,3 +75,20 @@ def test_database_url_normalised():
     from app.database import normalise_url
     assert normalise_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
     assert normalise_url("sqlite:///./x.db") == "sqlite:///./x.db"
+
+
+def test_delete_account_removes_everything(client):
+    h = register(client, "gone@example.com")
+    client.post("/api/progress", json={"day": "2026-12-01", "weight_kg": 70}, headers=h)
+    client.post("/api/plan", json={"profile": PROFILE}, headers=h)
+    assert client.post("/api/auth/delete-account", json={"password": "wrong"}, headers=h).status_code == 403
+    assert client.post("/api/auth/delete-account", json={"password": "password123"}, headers=h).status_code == 204
+    assert client.get("/api/auth/me", headers=h).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "gone@example.com", "password": "password123"}).status_code == 401
+    # email can be reused after deletion
+    register(client, "gone@example.com")
+
+
+def test_mobile_cors(client):
+    r = client.options("/api/health", headers={"Origin": "capacitor://localhost", "Access-Control-Request-Method": "GET"})
+    assert r.headers.get("access-control-allow-origin") == "capacitor://localhost"

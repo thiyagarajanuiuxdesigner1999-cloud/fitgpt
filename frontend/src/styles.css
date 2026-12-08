@@ -66,3 +66,15 @@ footer { color: var(--muted); font-size: 0.75rem; text-align: center; margin: 20
 .entries li span { color: var(--muted); min-width: 70px; }
 .entries li strong { flex: 1; }
 form.grid { align-items: end; }
+/* Phones with notches / home indicator (Capacitor apps) */
+.app { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom));
+       padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+input, select { font-size: 16px; } /* stops iOS zooming into fields */
+button { min-height: 44px; }
+.account h2 { margin-top: 0; }
+.account h3 { font-size: 1rem; margin: 22px 0 6px; }
+.account .links { display: flex; gap: 16px; flex-wrap: wrap; }
+a { color: var(--accent); }
+button.danger { background: var(--danger); color: #fff; font-weight: 600; }
+.delete-form { display: flex; flex-direction: column; gap: 10px; }
+.delete-form .row { display: flex; gap: 8px; flex-wrap: wrap; }

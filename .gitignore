@@ -5,3 +5,9 @@ __pycache__/
 .env
 .pytest_cache/
 *.db
+
+# Mobile build outputs
+frontend/android/app/build/
+frontend/ios/App/build/
+*.jks
+*.keystore

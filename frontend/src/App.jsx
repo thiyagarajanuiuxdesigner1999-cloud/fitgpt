@@ -7,11 +7,12 @@ import PlanGenerator from "./components/PlanGenerator.jsx";
 import MyPlans from "./components/MyPlans.jsx";
 import Calculator from "./components/Calculator.jsx";
 import Progress from "./components/Progress.jsx";
+import Account from "./components/Account.jsx";
 
 const DEFAULT_PROFILE = {
   age: 25, sex: "male", height_cm: 170, weight_kg: 70, activity: "moderate", goal: "maintain",
 };
-const TABS = ["Coach", "Workout Plan", "My Plans", "Progress", "Calculator"];
+const TABS = ["Coach", "Workout Plan", "My Plans", "Progress", "Calculator", "Account"];
 const isValid = (p) => p.age >= 16 && p.age <= 100 && p.height_cm >= 100 && p.height_cm <= 250
   && p.weight_kg >= 30 && p.weight_kg <= 300;
 
@@ -75,7 +76,6 @@ export default function App() {
         <div className="who">
           {badge}
           <span>Hi, {user.name}</span>
-          <button className="link" onClick={logout}>Log out</button>
         </div>
       </header>
 
@@ -93,6 +93,7 @@ export default function App() {
         {tab === "My Plans" && <MyPlans />}
         {tab === "Progress" && <Progress profile={profile} onLatestWeight={(w) => setProfile((p) => ({ ...p, weight_kg: w }))} />}
         {tab === "Calculator" && <Calculator profile={profile} />}
+        {tab === "Account" && <Account user={user} onLogout={logout} onDeleted={() => { logout(); setTab("Coach"); }} />}
       </main>
 
       <footer>FitGPT gives general fitness guidance, not medical advice.</footer>

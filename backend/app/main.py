@@ -24,7 +24,7 @@ from .passwords import hash_password, verify_password  # noqa: E402
 from .ratelimit import RateLimiter, client_ip  # noqa: E402
 from .schemas import (  # noqa: E402
     ChatRequest, LoginRequest, MessageOut, Metrics, PlanRequest, Profile,
-    RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutPlan,
+    DeleteAccountRequest, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutPlan,
 )
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -43,9 +43,13 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="FitGPT API", version="3.0.0", lifespan=lifespan)
 
+# Web dev server plus the origins the Capacitor apps use (Android: https://localhost, iOS: capacitor://localhost)
+MOBILE_ORIGINS = ["capacitor://localhost", "https://localhost", "http://localhost"]
+ALLOWED_ORIGINS = [o.strip() for o in os.getenv("FRONTEND_ORIGIN", "http://localhost:5173").split(",") if o.strip()] + MOBILE_ORIGINS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in os.getenv("FRONTEND_ORIGIN", "http://localhost:5173").split(",") if o.strip()],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -107,6 +111,18 @@ def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
 @app.get("/api/auth/me", response_model=UserOut)
 def me(user: User = Depends(current_user)):
     return user_out(user)
+
+
+@app.post("/api/auth/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(req: DeleteAccountRequest, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Permanently deletes the account and all its data (required by App Store and Google Play)."""
+    auth_limiter.check("auth:" + client_ip(request))
+    if not verify_password(req.password, user.password_hash):
+        raise HTTPException(status_code=403, detail="Password is incorrect")
+    db.delete(user)  # cascades to messages, plans and weight entries
+    db.commit()
+    log.info("Deleted account %s", user.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.put("/api/profile", response_model=UserOut)

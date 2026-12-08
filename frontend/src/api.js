@@ -68,3 +68,6 @@ export async function streamChat(messages, profile, onToken, signal) {
 export const getProgress = () => json("/api/progress");
 export const logWeight = (day, weight_kg) => json("/api/progress", { method: "POST", body: { day, weight_kg } });
 export const deleteWeight = (id) => request(`/api/progress/${id}`, { method: "DELETE" });
+
+// Account deletion (required by App Store / Google Play)
+export const deleteAccount = (password) => request("/api/auth/delete-account", { method: "POST", body: { password } });

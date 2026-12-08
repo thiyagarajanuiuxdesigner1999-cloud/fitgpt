@@ -56,6 +56,10 @@ class LoginRequest(BaseModel):
     password: str = Field(max_length=128)
 
 
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(max_length=128)
+
+
 class UserOut(BaseModel):
     id: int
     name: str
