@@ -1,0 +1,77 @@
+PROFILE = {"age": 28, "sex": "female", "height_cm": 165, "weight_kg": 60, "activity": "light", "goal": "lose"}
+
+
+def register(client, email="asha@example.com"):
+    r = client.post("/api/auth/register", json={"name": "Asha", "email": email, "password": "password123"})
+    assert r.status_code == 201, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def test_health_and_metrics(client):
+    assert client.get("/api/health").json()["mode"] == "demo"
+    r = client.post("/api/metrics", json=PROFILE)
+    assert r.status_code == 200 and r.json()["bmi"] == 22.0
+
+
+def test_auth_flow(client):
+    headers = register(client)
+    assert client.post("/api/auth/register", json={"name": "A", "email": "asha@example.com", "password": "password123"}).status_code == 409
+    assert client.post("/api/auth/login", json={"email": "ASHA@example.com", "password": "nope"}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "ASHA@example.com", "password": "password123"}).status_code == 200
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": "Bearer junk"}).status_code == 401
+
+    r = client.put("/api/profile", json=PROFILE, headers=headers)
+    assert r.json()["profile"]["goal"] == "lose"
+    assert client.get("/api/auth/me", headers=headers).json()["profile"]["weight_kg"] == 60
+
+
+def test_chat_saves_history(client):
+    headers = register(client, "chat@example.com")
+    r = client.post("/api/chat", json={"messages": [{"role": "user", "content": "Hi coach"}]}, headers=headers)
+    assert r.status_code == 200 and "Hi coach" in r.text
+    hist = client.get("/api/history", headers=headers).json()
+    assert [m["role"] for m in hist] == ["user", "assistant"]
+    assert client.delete("/api/history", headers=headers).status_code == 204
+    assert client.get("/api/history", headers=headers).json() == []
+
+
+def test_plans_are_private(client):
+    a = register(client, "a@example.com")
+    b = register(client, "b@example.com")
+    r = client.post("/api/plan", json={"profile": PROFILE, "days_per_week": 3}, headers=a)
+    assert r.status_code == 201
+    plan_id = r.json()["id"]
+    assert len(r.json()["plan"]["days"]) == 3
+    assert len(client.get("/api/plans", headers=a).json()) == 1
+    assert client.get("/api/plans", headers=b).json() == []
+    assert client.delete(f"/api/plans/{plan_id}", headers=b).status_code == 404
+    assert client.delete(f"/api/plans/{plan_id}", headers=a).status_code == 204
+
+
+def test_weight_progress(client):
+    a = register(client, "w@example.com")
+    b = register(client, "w2@example.com")
+    first = client.post("/api/progress", json={"day": "2026-12-01", "weight_kg": 72.5}, headers=a).json()
+    client.post("/api/progress", json={"day": "2026-12-08", "weight_kg": 71.8}, headers=a)
+    # same day again updates instead of duplicating
+    again = client.post("/api/progress", json={"day": "2026-12-01", "weight_kg": 72.0}, headers=a).json()
+    assert again["id"] == first["id"]
+    rows = client.get("/api/progress", headers=a).json()
+    assert [r["weight_kg"] for r in rows] == [72.0, 71.8]
+    assert client.get("/api/progress", headers=b).json() == []
+    assert client.post("/api/progress", json={"day": "2026-12-02", "weight_kg": 5}, headers=a).status_code == 422
+    assert client.delete(f"/api/progress/{first['id']}", headers=b).status_code == 404
+    assert client.delete(f"/api/progress/{first['id']}", headers=a).status_code == 204
+
+
+def test_security_headers(client):
+    r = client.get("/api/health")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY"
+
+
+def test_database_url_normalised():
+    from app.database import normalise_url
+    assert normalise_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalise_url("sqlite:///./x.db") == "sqlite:///./x.db"

@@ -1,0 +1,30 @@
+# Full app: `docker compose up --build`, then open http://localhost:8000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fitgpt
+      POSTGRES_PASSWORD: fitgpt
+      POSTGRES_DB: fitgpt
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fitgpt"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://fitgpt:fitgpt@db:5432/fitgpt
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      FRONTEND_ORIGIN: http://localhost:8000
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

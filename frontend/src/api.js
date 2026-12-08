@@ -1,0 +1,70 @@
+const BASE = import.meta.env.VITE_API_URL || "";
+const TOKEN_KEY = "fitgpt-token";
+
+let onUnauthorized = () => {};
+export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
+
+export function getToken() {
+  try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
+}
+export function setToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch { /* storage unavailable */ }
+}
+
+async function request(path, { method = "GET", body, signal } = {}) {
+  const headers = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${BASE}${path}`, {
+    method, headers, signal, body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (res.status === 401 && token) onUnauthorized();
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    const detail = typeof err.detail === "string" ? err.detail
+      : Array.isArray(err.detail) ? "Please check the form values." : `Request failed (${res.status})`;
+    throw new Error(detail);
+  }
+  return res;
+}
+const json = async (...args) => (await request(...args)).json();
+
+// Auth
+export const register = (name, email, password) => json("/api/auth/register", { method: "POST", body: { name, email, password } });
+export const login = (email, password) => json("/api/auth/login", { method: "POST", body: { email, password } });
+export const me = () => json("/api/auth/me");
+export const saveProfile = (profile) => json("/api/profile", { method: "PUT", body: profile });
+
+// Public
+export const getHealth = () => json("/api/health");
+export const getMetrics = (profile) => json("/api/metrics", { method: "POST", body: profile });
+
+// History and plans
+export const getHistory = () => json("/api/history?limit=50");
+export const clearHistory = () => request("/api/history", { method: "DELETE" });
+export const createPlan = (payload) => json("/api/plan", { method: "POST", body: payload });
+export const getPlans = () => json("/api/plans");
+export const deletePlan = (id) => request(`/api/plans/${id}`, { method: "DELETE" });
+
+/** Streams the chat reply, calling onToken for each chunk as it arrives. */
+export async function streamChat(messages, profile, onToken, signal) {
+  const res = await request("/api/chat", { method: "POST", body: { messages, profile }, signal });
+  if (!res.body) throw new Error("Streaming not supported by this browser");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    onToken(decoder.decode(value, { stream: true }));
+  }
+}
+
+// Weight progress
+export const getProgress = () => json("/api/progress");
+export const logWeight = (day, weight_kg) => json("/api/progress", { method: "POST", body: { day, weight_kg } });
+export const deleteWeight = (id) => request(`/api/progress/${id}`, { method: "DELETE" });
