@@ -1,0 +1,16 @@
+{
+  "_comment": "Figma image exports. The 'Figma assets' GitHub workflow downloads any missing file listed here into frontend/. URLs expire after 7 days; refresh them from Figma if a download fails.",
+  "src/assets/fig/splash-bg.png": "https://www.figma.com/api/mcp/asset/2c00f60e-51f3-48c7-885e-7d1b9a003d20/273b5.png",
+  "src/assets/fig/logo-metallic.png": "https://www.figma.com/api/mcp/asset/2c00f60e-51f3-48c7-885e-7d1b9a003d20/185a7.png",
+  "src/assets/fig/logo-glow.svg": "https://www.figma.com/api/mcp/asset/2c00f60e-51f3-48c7-885e-7d1b9a003d20/b7ed8.svg",
+  "src/assets/fig/login-athlete.png": "https://www.figma.com/api/mcp/asset/16cc858e-15a0-4807-8492-bbd2cf358726/7b12d.png",
+  "src/assets/fig/logo-small.png": "https://www.figma.com/api/mcp/asset/16cc858e-15a0-4807-8492-bbd2cf358726/6667f.png",
+  "src/assets/fig/intro-backdrop.png": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/bfcdc.png",
+  "src/assets/fig/intro-model.png": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/b2580.png",
+  "src/assets/fig/intro-glow-r.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/ac9e9.svg",
+  "src/assets/fig/intro-glow-l.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/3d04d.svg",
+  "src/assets/fig/icon-dumbbell.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/919a6.svg",
+  "src/assets/fig/icon-apple.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/9796f.svg",
+  "src/assets/fig/icon-chart.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/8b642.svg",
+  "src/assets/fig/icon-arrow-right.svg": "https://www.figma.com/api/mcp/asset/aae2698b-49aa-4a67-9214-bede8d37d2c6/8c83c.svg"
+}

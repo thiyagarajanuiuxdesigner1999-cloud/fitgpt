@@ -1,0 +1,24 @@
+name: Figma assets
+
+# Downloads design images listed in frontend/figma-assets.json and commits them.
+on:
+  push:
+    branches: [main]
+    paths: [frontend/figma-assets.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 .github/scripts/fetch_figma_assets.py
+      - name: Commit downloaded assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/src/assets/fig
+          git diff --cached --quiet || (git commit -m "Add Figma design assets" && git push)
