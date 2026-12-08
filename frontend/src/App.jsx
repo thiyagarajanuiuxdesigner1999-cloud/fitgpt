@@ -7,6 +7,8 @@ import SignUp from "./screens/SignUp.jsx";
 import Welcome from "./screens/Welcome.jsx";
 import { BodyScreen, DEFAULT_DRAFT, GoalScreen, TrainingScreen } from "./screens/Setup.jsx";
 import { navigate, useRoute } from "./ui/router.js";
+import AppShell from "./ui/AppShell.jsx";
+import Home from "./screens/Home.jsx";
 import ProfileForm from "./components/ProfileForm.jsx";
 import Chat from "./components/Chat.jsx";
 import PlanGenerator from "./components/PlanGenerator.jsx";
@@ -98,34 +100,28 @@ export default function App() {
     return <GoalScreen draft={draft} setDraft={setDraft} />;
   }
 
+  // Signed in: new FITGPT shell. Home is the new 18 design; the other tabs reuse the
+  // existing working screens until their Figma versions (21+, 38+, 50+, 55+) are built.
+  const section = route.split("/")[1] || "home";
+  if (section === "home" || route === "/") {
+    return <AppShell active="home"><Home user={user} profile={profile} /></AppShell>;
+  }
   return (
-    <div className="app">
-      <header>
-        <h1>💪 FitGPT</h1>
-        <div className="who">
-          {badge}
-          <span>Hi, {user.name}</span>
-        </div>
-      </header>
-
-      <ProfileForm profile={profile} onChange={setProfile} />
-
-      <nav className="tabs">
-        {TABS.map((t) => (
-          <button key={t} className={t === tab ? "active" : ""} onClick={() => setTab(t)}>{t}</button>
-        ))}
-      </nav>
-
-      <main>
-        {tab === "Coach" && <Chat profile={profile} />}
-        {tab === "Workout Plan" && <PlanGenerator profile={profile} />}
-        {tab === "My Plans" && <MyPlans />}
-        {tab === "Progress" && <Progress profile={profile} onLatestWeight={(w) => setProfile((p) => ({ ...p, weight_kg: w }))} />}
-        {tab === "Calculator" && <Calculator profile={profile} />}
-        {tab === "Account" && <Account user={user} onLogout={logout} onDeleted={() => { logout(); setTab("Coach"); }} />}
-      </main>
-
-      <footer>FitGPT gives general fitness guidance, not medical advice.</footer>
-    </div>
+    <AppShell active={section}>
+      <div className="app legacy">
+        {section === "plan" && (<><PlanGenerator profile={profile} /><h2 className="legacy__h">My plans</h2><MyPlans /></>)}
+        {section === "coach" && <Chat profile={profile} />}
+        {section === "progress" && (<>
+          <Progress profile={profile} onLatestWeight={(w) => setProfile((p) => ({ ...p, weight_kg: w }))} />
+          <Calculator profile={profile} />
+        </>)}
+        {section === "profile" && (<>
+          <div className="who">{badge}</div>
+          <ProfileForm profile={profile} onChange={setProfile} />
+          <Account user={user} onLogout={logout} onDeleted={() => { logout(); navigate("/", { replace: true }); }} />
+        </>)}
+        <footer>FitGPT gives general fitness guidance, not medical advice.</footer>
+      </div>
+    </AppShell>
   );
 }
