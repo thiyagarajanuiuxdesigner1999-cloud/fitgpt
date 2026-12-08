@@ -23,6 +23,7 @@ class Profile(BaseModel):
     session_minutes: Optional[int] = Field(default=None, ge=10, le=180)
     experience: Optional[Literal["beginner", "intermediate", "advanced"]] = None
     equipment: List[Literal["dumbbells", "barbell", "machines", "bands", "bodyweight", "kettlebell"]] = Field(default_factory=list, max_length=6)
+    target_weight_kg: Optional[float] = Field(default=None, ge=30, le=300)
     # 87 Nutrition targets (optional; automatic from the profile unless custom)
     diet: Optional[Literal["veg", "egg", "nonveg"]] = None
     targets_mode: Optional[Literal["auto", "custom"]] = None
@@ -70,6 +71,15 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str = Field(max_length=255)
     password: str = Field(max_length=128)
+
+
+class UpdateMeRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class DeleteAccountRequest(BaseModel):
@@ -289,3 +299,26 @@ class AnalyzeRequest(BaseModel):
 class AnalyzeResult(BaseModel):
     items: List[FoodItem]
     demo: bool = False
+
+
+# ---------- Body measurements ----------
+
+class MeasurementIn(BaseModel):
+    day: date
+    waist_cm: Optional[float] = Field(default=None, ge=40, le=200)
+    chest_cm: Optional[float] = Field(default=None, ge=50, le=200)
+    hips_cm: Optional[float] = Field(default=None, ge=50, le=200)
+    neck_cm: Optional[float] = Field(default=None, ge=20, le=70)
+    arm_cm: Optional[float] = Field(default=None, ge=15, le=70)
+    thigh_cm: Optional[float] = Field(default=None, ge=30, le=110)
+
+    @model_validator(mode="after")
+    def _something(self):
+        if all(getattr(self, k) is None for k in ("waist_cm", "chest_cm", "hips_cm", "neck_cm", "arm_cm", "thigh_cm")):
+            raise ValueError("Enter at least one measurement")
+        return self
+
+
+class MeasurementOut(MeasurementIn):
+    id: int
+    body_fat_pct: Optional[float] = None

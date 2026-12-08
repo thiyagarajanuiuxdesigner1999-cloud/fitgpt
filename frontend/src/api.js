@@ -98,3 +98,10 @@ export const deleteMeal = (id) => request(`/api/meals/${id}`, { method: "DELETE"
 export const analyzeMeal = (image) => json("/api/meals/analyze", { method: "POST", body: { image } });
 export const logWater = (day, ml) => json("/api/water", { method: "POST", body: { day, ml } });
 export const deleteWater = (id) => request(`/api/water/${id}`, { method: "DELETE" });
+
+// Profile and body measurements (55, 68, 73, 52/91)
+export const updateMe = (name) => json("/api/auth/me", { method: "PUT", body: { name } });
+export const changePassword = (current_password, new_password) => request("/api/auth/change-password", { method: "POST", body: { current_password, new_password } });
+export const getMeasurements = () => json("/api/measurements");
+export const saveMeasurement = (m) => json("/api/measurements", { method: "POST", body: m });
+export const deleteMeasurement = (id) => request(`/api/measurements/${id}`, { method: "DELETE" });

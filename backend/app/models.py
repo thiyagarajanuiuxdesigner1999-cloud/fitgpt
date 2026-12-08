@@ -30,6 +30,7 @@ class User(Base):
     meals: Mapped[list["MealLog"]] = relationship(cascade="all, delete-orphan")
     water: Mapped[list["WaterLog"]] = relationship(cascade="all, delete-orphan")
     custom_foods: Mapped[list["CustomFood"]] = relationship(cascade="all, delete-orphan")
+    measurements: Mapped[list["Measurement"]] = relationship(cascade="all, delete-orphan")
 
 
 class Message(Base):
@@ -139,3 +140,18 @@ class CustomFood(Base):
     protein_g: Mapped[float] = mapped_column(Float, default=0)
     carbs_g: Mapped[float] = mapped_column(Float, default=0)
     fat_g: Mapped[float] = mapped_column(Float, default=0)
+
+
+class Measurement(Base):
+    __tablename__ = "measurements"
+    __table_args__ = (UniqueConstraint("user_id", "day", name="uq_measurement_user_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date)
+    waist_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    chest_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    hips_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    neck_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    arm_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    thigh_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)

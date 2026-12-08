@@ -17,7 +17,7 @@ export function LogoutSheet({ onCancel, onConfirm }) {
         <p>Your plan, workouts and progress are saved to your account. You can sign back in anytime.</p>
         <button className="fg-btn fg-btn--danger" onClick={onConfirm}>Log out</button>
         <button className="fg-btn fg-btn--glass" onClick={onCancel}>Cancel</button>
-        <p className="sheet__foot">Want to remove your data? <button className="sheet__del" onClick={() => { onCancel(); navigate("/profile"); }}>Delete account</button></p>
+        <p className="sheet__foot">Want to remove your data? <button className="sheet__del" onClick={() => { onCancel(); navigate("/profile/privacy"); }}>Delete account</button></p>
       </div>
     </div>
   );
@@ -51,7 +51,7 @@ export default function Settings({ onLogout }) {
           </div>
         )}
         <div className="settings__row settings__row--static"><span><strong>Language</strong><small>English</small></span></div>
-        <button className="settings__row" onClick={() => navigate("/profile")}><span><strong>Privacy and data</strong><small>Policy, terms, delete account</small></span><i>›</i></button>
+        <button className="settings__row" onClick={() => navigate("/profile/privacy")}><span><strong>Privacy and data</strong><small>Policy, terms, delete account</small></span><i>›</i></button>
         <button className="settings__row" onClick={() => navigate("/notifications")}><span><strong>Notifications</strong><small>Today's updates</small></span><i>›</i></button>
       </div>
       <button className="fg-btn fg-btn--danger settings__logout" onClick={() => setConfirm(true)}>Log out</button>

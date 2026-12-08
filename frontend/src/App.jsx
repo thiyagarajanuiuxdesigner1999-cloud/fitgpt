@@ -15,25 +15,18 @@ import Settings from "./screens/Settings.jsx";
 import { ExerciseScreen, PlanScreen, SessionScreen, WorkoutRunner } from "./workouts/Workouts.jsx";
 import { CameraScreen, CustomFoodScreen, FoodSearchScreen, MealDraftScreen, MealSavedScreen, NutritionScreen, PlannedMealScreen, PortionScreen, TargetsScreen, WaterScreen } from "./nutrition/Nutrition.jsx";
 import { CalendarScreen, EditPlanScreen, HistoryScreen, LibraryScreen, PastWorkoutScreen, WorkoutSettingsScreen } from "./workouts/Manage.jsx";
-import ProfileForm from "./components/ProfileForm.jsx";
-import Chat from "./components/Chat.jsx";
-import PlanGenerator from "./components/PlanGenerator.jsx";
-import MyPlans from "./components/MyPlans.jsx";
-import Calculator from "./components/Calculator.jsx";
-import Progress from "./components/Progress.jsx";
-import Account from "./components/Account.jsx";
+import { AchievementsScreen, MeasurementsScreen, PhotosScreen, ProgressScreen, StrengthScreen, WeightScreen } from "./progress/Progress.jsx";
+import { ChangePasswordScreen, EditGoalScreen, EditProfileScreen, PrivacyScreen, ProfileScreen } from "./progress/Profile.jsx";
 
 const DEFAULT_PROFILE = {
   age: 25, sex: "male", height_cm: 170, weight_kg: 70, activity: "moderate", goal: "maintain",
 };
-const TABS = ["Coach", "Workout Plan", "My Plans", "Progress", "Calculator", "Account"];
 const isValid = (p) => p.age >= 16 && p.age <= 100 && p.height_cm >= 100 && p.height_cm <= 250
   && p.weight_kg >= 30 && p.weight_kg <= 300;
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(Boolean(getToken()));
-  const [tab, setTab] = useState("Coach");
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [health, setHealth] = useState(null);
   const profileLoaded = useRef(false);
@@ -72,12 +65,6 @@ export default function App() {
     return () => clearTimeout(id);
   }, [profile, user]);
 
-  const badge = (
-    <span className={`badge ${health?.status === "ok" ? "ok" : "bad"}`}>
-      {!health ? "Connecting…" : health.status !== "ok" ? "Backend offline"
-        : health.mode === "openai" ? `Live · ${health.model}` : "Demo mode"}
-    </span>
-  );
 
   // Launch: splash until the session check finishes (and at least the splash animation)
   if (checking || !splashDone) {
@@ -160,20 +147,25 @@ export default function App() {
   if (section === "settings") {
     return <AppShell active="profile"><Settings onLogout={logout} /></AppShell>;
   }
-  return (
-    <AppShell active={section}>
-      <div className="app legacy">
-        {section === "progress" && (<>
-          <Progress profile={profile} onLatestWeight={(w) => setProfile((p) => ({ ...p, weight_kg: w }))} />
-          <Calculator profile={profile} />
-        </>)}
-        {section === "profile" && (<>
-          <button className="legacy__settings" onClick={() => navigate("/settings")}>Settings ›</button>
-          <ProfileForm profile={profile} onChange={setProfile} />
-          <Account user={user} onLogout={logout} onDeleted={() => { logout(); navigate("/", { replace: true }); }} />
-        </>)}
-        <footer>FitGPT gives general fitness guidance, not medical advice.</footer>
-      </div>
-    </AppShell>
-  );
+  if (section === "progress") {
+    const sub = path.split("/")[2];
+    const onLatestWeight = (w) => setProfile((p) => ({ ...p, weight_kg: w }));
+    const screen = sub === "weight" ? <WeightScreen profile={profile} onLatestWeight={onLatestWeight} />
+      : sub === "strength" ? <StrengthScreen />
+        : sub === "body" ? <MeasurementsScreen profile={profile} />
+          : sub === "photos" ? <PhotosScreen />
+            : <ProgressScreen profile={profile} />;
+    return <AppShell active="progress">{screen}</AppShell>;
+  }
+  if (section === "profile") {
+    const sub = path.split("/")[2];
+    const screen = sub === "goal" ? <EditGoalScreen profile={profile} onProfile={setProfile} />
+      : sub === "edit" ? <EditProfileScreen user={user} profile={profile} onUser={(u) => setUser((x) => ({ ...x, ...u }))} onProfile={setProfile} />
+        : sub === "password" ? <ChangePasswordScreen />
+          : sub === "achievements" ? <AchievementsScreen profile={profile} />
+            : sub === "privacy" ? <PrivacyScreen onDeleted={logout} />
+              : <ProfileScreen user={user} profile={profile} />;
+    return <AppShell active="profile">{screen}</AppShell>;
+  }
+  return <AppShell active="home"><Home user={user} profile={profile} onLogout={logout} /></AppShell>;
 }

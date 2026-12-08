@@ -1,5 +1,7 @@
 """Pure fitness calculations (no external dependencies, easy to unit test)."""
 
+import math
+
 ACTIVITY_FACTORS = {
     "sedentary": 1.2,
     "light": 1.375,
@@ -59,3 +61,18 @@ def compute_metrics(profile: dict) -> dict:
         "protein_g": protein_grams(profile["weight_kg"]),
         "water_l": round(profile["weight_kg"] * 0.035, 1),
     }
+
+
+def navy_body_fat(sex: str, height_cm: float, waist_cm: float | None, neck_cm: float | None, hips_cm: float | None = None) -> float | None:
+    """US Navy circumference method. Returns body fat %, or None if measurements are missing or implausible."""
+    if not waist_cm or not neck_cm:
+        return None
+    if sex == "male":
+        if waist_cm - neck_cm <= 0:
+            return None
+        bf = 495 / (1.0324 - 0.19077 * math.log10(waist_cm - neck_cm) + 0.15456 * math.log10(height_cm)) - 450
+    else:
+        if not hips_cm or waist_cm + hips_cm - neck_cm <= 0:
+            return None
+        bf = 495 / (1.29579 - 0.35004 * math.log10(waist_cm + hips_cm - neck_cm) + 0.22100 * math.log10(height_cm)) - 450
+    return round(bf, 1) if 2 <= bf <= 60 else None

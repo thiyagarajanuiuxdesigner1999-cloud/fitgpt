@@ -21,12 +21,12 @@ from sqlalchemy.orm import Session  # noqa: E402
 from . import entitlements, foods, llm, nutrition, workouts  # noqa: E402
 from .auth import create_access_token, current_user  # noqa: E402
 from .database import Base, SessionLocal, engine, get_db  # noqa: E402
-from .fitness import compute_metrics  # noqa: E402
-from .models import CustomFood, MealLog, Message, Plan, User, WaterLog, WeightEntry, WorkoutLog  # noqa: E402
+from .fitness import compute_metrics, navy_body_fat  # noqa: E402
+from .models import CustomFood, MealLog, Measurement, Message, Plan, User, WaterLog, WeightEntry, WorkoutLog  # noqa: E402
 from .passwords import hash_password, verify_password  # noqa: E402
 from .ratelimit import RateLimiter, client_ip  # noqa: E402
 from .schemas import (  # noqa: E402
-    PlanUpdate, AnalyzeRequest, AnalyzeResult, CustomFoodIn, DaySummary, DayTotal, FoodItem, FoodOut, MealIn, MealOut, NutritionTargets, Totals, WaterIn, WaterOut,
+    PlanUpdate, ChangePasswordRequest, MeasurementIn, MeasurementOut, UpdateMeRequest, AnalyzeRequest, AnalyzeResult, CustomFoodIn, DaySummary, DayTotal, FoodItem, FoodOut, MealIn, MealOut, NutritionTargets, Totals, WaterIn, WaterOut,
     ChatRequest, LoginRequest, MessageOut, Metrics, PlanRequest, Profile,
     DeleteAccountRequest, RegisterRequest, SavedPlan, TokenResponse, UserOut, WeightIn, WeightOut, WorkoutIn, WorkoutOut, WorkoutPlan, WorkoutSaved,
 )
@@ -115,6 +115,25 @@ def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
 @app.get("/api/auth/me", response_model=UserOut)
 def me(user: User = Depends(current_user)):
     return user_out(user)
+
+
+@app.put("/api/auth/me", response_model=UserOut)
+def update_me(req: UpdateMeRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    user.name = req.name.strip()
+    db.commit()
+    return user_out(user)
+
+
+@app.post("/api/auth/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(req: ChangePasswordRequest, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    auth_limiter.check(f"pw:{user.id}")
+    if not verify_password(req.current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Your current password is wrong")
+    if req.new_password == req.current_password:
+        raise HTTPException(status_code=400, detail="Choose a new password that's different from the old one")
+    user.password_hash = hash_password(req.new_password)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.post("/api/auth/delete-account", status_code=status.HTTP_204_NO_CONTENT)
@@ -303,6 +322,41 @@ def get_workout(workout_id: int, user: User = Depends(current_user), db: Session
     if row is None or row.user_id != user.id:
         raise HTTPException(status_code=404, detail="Workout not found")
     return workouts.to_out(row.id, _workout_in(row))
+
+
+# ---------- Body measurements ----------
+
+def _measurement_out(m: Measurement, user: User) -> MeasurementOut:
+    p = json.loads(user.profile_json) if user.profile_json else None
+    bf = navy_body_fat(p["sex"], p["height_cm"], m.waist_cm, m.neck_cm, m.hips_cm) if p else None
+    return MeasurementOut(id=m.id, day=m.day, waist_cm=m.waist_cm, chest_cm=m.chest_cm, hips_cm=m.hips_cm, neck_cm=m.neck_cm,
+                          arm_cm=m.arm_cm, thigh_cm=m.thigh_cm, body_fat_pct=bf)
+
+
+@app.get("/api/measurements", response_model=List[MeasurementOut])
+def list_measurements(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(Measurement).where(Measurement.user_id == user.id).order_by(Measurement.day.desc())).all()
+    return [_measurement_out(m, user) for m in rows]
+
+
+@app.post("/api/measurements", response_model=MeasurementOut)
+def save_measurement(body: MeasurementIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """One entry per day: saving the same day again updates it."""
+    row = db.scalar(select(Measurement).where(Measurement.user_id == user.id, Measurement.day == body.day))
+    if row is None:
+        row = Measurement(user_id=user.id, day=body.day)
+        db.add(row)
+    for k, v in body.model_dump(exclude={"day"}).items():
+        setattr(row, k, v)
+    db.commit()
+    return _measurement_out(row, user)
+
+
+@app.delete("/api/measurements/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_measurement(entry_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    db.delete(_own(db, Measurement, entry_id, user, "Entry"))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------- Nutrition ----------
